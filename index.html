@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1117" />
+  <title>Controle de Produção</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin:0; padding:0; }
+    body { background:#0f1117; color:#e2e8f0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+    input,select,button { font-family:inherit; }
+    #root { min-height:100vh; }
+
+    .inp { width:100%; padding:14px 16px; background:#141720; border:1px solid #2a2e3d; border-radius:10px; color:#e2e8f0; font-size:16px; outline:none; }
+    .inp:focus { border-color:#3b82f6; }
+    .inp:disabled { opacity:.5; }
+    .sel { width:100%; padding:14px 16px; background:#141720; border:1px solid #2a2e3d; border-radius:10px; color:#e2e8f0; font-size:16px; outline:none; appearance:auto; }
+    .lbl { display:block; font-size:12px; font-weight:600; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:.5px; }
+    .fg { margin-bottom:16px; }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:14px 20px; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; width:100%; transition:opacity .15s; }
+    .btn:active { opacity:.8; }
+    .btn:disabled { opacity:.5; cursor:default; }
+    .btn-p { background:#3b82f6; color:#fff; }
+    .btn-s { background:#10b981; color:#fff; }
+    .btn-o { background:transparent; color:#94a3b8; border:1px solid #2a2e3d; }
+    .btn-d { background:rgba(239,68,68,.12); color:#ef4444; }
+    .btn-e { background:rgba(59,130,246,.12); color:#3b82f6; }
+    .btn-sm { padding:10px 14px; font-size:13px; width:auto; }
+    .btn-icon { padding:10px; width:auto; min-width:44px; min-height:44px; }
+
+    .card { background:#1a1d27; border:1px solid #2a2e3d; border-radius:14px; padding:20px; margin-bottom:16px; }
+    .badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+    .badge-b { background:rgba(59,130,246,.12); color:#3b82f6; }
+    .badge-g { background:rgba(16,185,129,.12); color:#10b981; }
+    .badge-y { background:rgba(245,158,11,.12); color:#f59e0b; }
+
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+    .stat { background:#1a1d27; border:1px solid #2a2e3d; border-radius:14px; padding:16px; }
+    .stat-v { font-size:24px; font-weight:700; }
+    .stat-l { font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
+
+    .msg { padding:12px 16px; border-radius:10px; font-size:14px; margin-bottom:16px; text-align:center; }
+    .msg-ok { background:rgba(16,185,129,.12); color:#10b981; }
+    .msg-err { background:rgba(239,68,68,.12); color:#ef4444; }
+
+    .dcard { background:#1a1d27; border:1px solid #2a2e3d; border-radius:12px; padding:16px; margin-bottom:10px; }
+    .dcard-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; }
+    .dcard-label { font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:.3px; }
+    .dcard-value { font-size:14px; font-weight:500; text-align:right; }
+    .dcard-actions { display:flex; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid #2a2e3d; }
+
+    .login-wrap { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; background:linear-gradient(135deg,#0f1117,#1a1d2e); }
+    .login-card { background:#1a1d27; border:1px solid #2a2e3d; border-radius:20px; padding:32px 24px; width:100%; max-width:400px; }
+
+    .choice-wrap { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; background:linear-gradient(135deg,#0f1117,#1a1d2e); }
+    .choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%; max-width:360px; }
+    .choice-card { background:#1a1d27; border:1px solid #2a2e3d; border-radius:16px; padding:28px 16px; cursor:pointer; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; transition:all .2s; }
+    .choice-card:active { transform:scale(.97); }
+
+    .topbar { background:#141720; border-bottom:1px solid #2a2e3d; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:50; }
+
+    .admin-header { background:#141720; border-bottom:1px solid #2a2e3d; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+    .admin-content { padding:16px; max-width:900px; margin:0 auto; }
+
+    .drawer-overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:200; }
+    .drawer { position:fixed; left:0; top:0; bottom:0; width:280px; max-width:85vw; background:#141720; border-right:1px solid #2a2e3d; z-index:201; display:flex; flex-direction:column; animation:slideIn .2s ease; overflow-y:auto; }
+    @keyframes slideIn { from{transform:translateX(-100%)} to{transform:translateX(0)} }
+    .drawer-header { padding:20px; border-bottom:1px solid #2a2e3d; display:flex; align-items:center; justify-content:space-between; }
+    .drawer-section { font-size:10px; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:1.2px; padding:16px 20px 8px; }
+    .drawer-item { display:flex; align-items:center; gap:12px; padding:14px 20px; cursor:pointer; color:#94a3b8; font-size:15px; }
+    .drawer-item:active { background:rgba(59,130,246,.12); }
+    .drawer-item.active { color:#3b82f6; background:rgba(59,130,246,.12); border-right:3px solid #3b82f6; font-weight:600; }
+    .drawer-footer { padding:16px 20px; border-top:1px solid #2a2e3d; margin-top:auto; }
+
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; justify-content:center; z-index:300; }
+    .modal-content { background:#1a1d27; border:1px solid #2a2e3d; border-radius:20px 20px 0 0; padding:24px 20px 32px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; animation:slideUp .25s ease; }
+    @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+    .modal-handle { width:40px; height:4px; background:#2a2e3d; border-radius:2px; margin:0 auto 16px; }
+
+    .prog-bg { height:8px; background:#141720; border-radius:4px; overflow:hidden; }
+    .prog-fill { height:100%; background:#3b82f6; border-radius:4px; transition:width .3s; }
+    .row { display:flex; gap:12px; }
+    .row > * { flex:1; min-width:0; }
+    .content-area { padding:16px; max-width:600px; margin:0 auto; }
+
+    .loading-screen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; gap:16px; }
+    .spinner { width:40px; height:40px; border:3px solid #2a2e3d; border-top:3px solid #3b82f6; border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    @media(min-width:768px) {
+      .modal-overlay { align-items:center; }
+      .modal-content { border-radius:20px; }
+      .admin-content { padding:24px 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useCallback } = React;
+
+    // ============================================================
+    // CONFIGURAÇÃO SUPABASE - SUBSTITUA COM SEUS DADOS
+    // ============================================================
+    const SUPABASE_URL = 'https://akepnintlvkeczvqsgby.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFrZXBuaW50bHZrZWN6dnFzZ2J5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwMTA5OTksImV4cCI6MjA5MTU4Njk5OX0.UOCIdF7hmU8Fu-gCw0qbteABFHyOuW_TxSm-bvi5AVE';
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ============================================================
+    // DATABASE HELPER
+    // ============================================================
+    const db = {
+      // COLABORADORES
+      async getColaboradores() {
+        const { data } = await supabase.from('colaboradores').select('*').order('nome');
+        return data || [];
+      },
+      async addColaborador(c) {
+        const { data } = await supabase.from('colaboradores').insert([{ nome: c.nome, senha: c.senha, tipo: c.tipo }]).select();
+        return data?.[0];
+      },
+      async updateColaborador(id, c) {
+        await supabase.from('colaboradores').update({ nome: c.nome, senha: c.senha, tipo: c.tipo }).eq('id', id);
+      },
+      async deleteColaborador(id) {
+        await supabase.from('colaboradores').delete().eq('id', id);
+      },
+
+      // MATÉRIAS PRIMAS
+      async getMateriasPrimas() {
+        const { data } = await supabase.from('materias_primas').select('*').order('produto');
+        return data || [];
+      },
+      async addMateriaPrima(m) {
+        const { data } = await supabase.from('materias_primas').insert([{ produto: m.produto, cor: m.cor, tipo: m.tipo }]).select();
+        return data?.[0];
+      },
+      async updateMateriaPrima(id, m) {
+        await supabase.from('materias_primas').update({ produto: m.produto, cor: m.cor, tipo: m.tipo }).eq('id', id);
+      },
+      async deleteMateriaPrima(id) {
+        await supabase.from('materias_primas').delete().eq('id', id);
+      },
+
+      // PRODUTOS
+      async getProdutos() {
+        const { data } = await supabase.from('produtos').select('*').order('produto');
+        return data || [];
+      },
+      async addProduto(p) {
+        const { data } = await supabase.from('produtos').insert([{ produto: p.produto, cor: p.cor, tipo: p.tipo, valor_servico_embalagem: p.valorServicoEmbalagem || 0 }]).select();
+        return data?.[0];
+      },
+      async updateProduto(id, p) {
+        await supabase.from('produtos').update({ produto: p.produto, cor: p.cor, tipo: p.tipo, valor_servico_embalagem: p.valorServicoEmbalagem || 0 }).eq('id', id);
+      },
+      async deleteProduto(id) {
+        await supabase.from('produtos').delete().eq('id', id);
+      },
+
+      // FASES
+      async getFases() {
+        const { data } = await supabase.from('fases').select('*').order('produto').order('sequencia');
+        return data || [];
+      },
+      async addFase(f) {
+        const { data } = await supabase.from('fases').insert([{ produto: f.produto, fase: f.fase, sequencia: f.sequencia }]).select();
+        return data?.[0];
+      },
+      async updateFase(id, f) {
+        await supabase.from('fases').update({ produto: f.produto, fase: f.fase, sequencia: f.sequencia }).eq('id', id);
+      },
+      async deleteFase(id) {
+        await supabase.from('fases').delete().eq('id', id);
+      },
+
+      // ALMOXARIFADO
+      async getAlmoxarifado() {
+        const { data } = await supabase.from('almoxarifado').select('*').order('created_at', { ascending: false });
+        return data || [];
+      },
+      async addAlmoxarifado(a) {
+        const { data } = await supabase.from('almoxarifado').insert([{
+          produto: a.produto, cor: a.cor, numero_nota: a.numeroNota, tipo: a.tipo,
+          quantidade: a.quantidade, colaborador: a.colaborador, data: a.data
+        }]).select();
+        return data?.[0];
+      },
+
+      // PRODUÇÃO
+      async getProducao() {
+        const { data } = await supabase.from('producao').select('*').order('created_at', { ascending: false });
+        return data || [];
+      },
+      async addProducao(p) {
+        const { data } = await supabase.from('producao').insert([{
+          colaborador: p.colaborador, produto: p.produto, cor: p.cor,
+          fase: p.fase, quantidade: p.quantidade, data: p.data
+        }]).select();
+        return data?.[0];
+      },
+    };
+
+    // ============================================================
+    // ICONS
+    // ============================================================
+    const I = {
+      Users: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+      Package: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+      Layers: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>,
+      Warehouse: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18M3 7v14M21 7v14M6 21V10M10 21V10M14 21V10M18 21V10M12 2L2 7h20L12 2z"/></svg>,
+      Factory: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 20h20M4 20V10l4-2v4l4-2v4l4-2v4l4-2v4"/></svg>,
+      Chart: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+      Logout: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+      Plus: ({s=20}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+      Edit: ({s=18}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+      Trash: ({s=18}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>,
+      Save: ({s=20}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>,
+      Back: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>,
+      RawMat: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>,
+      Dollar: ({s=22}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
+      Menu: ({s=24}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+      X: ({s=24}) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    };
+
+    const today = () => new Date().toISOString().split('T')[0];
+    const bc = (c) => `badge badge-${c}`;
+
+    // ============================================================
+    // MODAL
+    // ============================================================
+    function Modal({ title, onClose, children }) {
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <div className="modal-handle" />
+            <div style={{fontSize:18,fontWeight:700,marginBottom:20}}>{title}</div>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // DRAWER
+    // ============================================================
+    function Drawer({ active, onSelect, onLogout, userName, onClose }) {
+      const items = [
+        { key:"colaboradores", label:"Colaboradores", icon:<I.Users/>, sec:"CADASTROS" },
+        { key:"produtos", label:"Produtos", icon:<I.Package/>, sec:"CADASTROS" },
+        { key:"materias", label:"Matérias Primas", icon:<I.RawMat/>, sec:"CADASTROS" },
+        { key:"fases", label:"Fases de Produção", icon:<I.Layers/>, sec:"CADASTROS" },
+        { key:"rel_producao", label:"Produção por Etapa", icon:<I.Chart/>, sec:"RELATÓRIOS" },
+        { key:"rel_estoque", label:"Estoque Mat. Prima", icon:<I.Warehouse/>, sec:"RELATÓRIOS" },
+        { key:"rel_embalagem", label:"Valores Embalagem", icon:<I.Dollar/>, sec:"RELATÓRIOS" },
+        { key:"__almox", label:"Almoxarifado", icon:<I.Warehouse/>, sec:"OPERAÇÕES" },
+        { key:"__prod", label:"Produção", icon:<I.Factory/>, sec:"OPERAÇÕES" },
+      ];
+      let curSec = "";
+      return (
+        <React.Fragment>
+          <div className="drawer-overlay" onClick={onClose}/>
+          <div className="drawer">
+            <div className="drawer-header">
+              <div style={{fontSize:16,fontWeight:700}}>Controle de Produção</div>
+              <button className="btn btn-o btn-icon" onClick={onClose} style={{padding:8,minWidth:40,minHeight:40}}><I.X/></button>
+            </div>
+            <div style={{flex:1,overflowY:"auto"}}>
+              {items.map(it => {
+                let secH = null;
+                if (it.sec !== curSec) { curSec = it.sec; secH = <div className="drawer-section" key={"s-"+it.sec}>{it.sec}</div>; }
+                return <div key={it.key}>{secH}<div className={"drawer-item " + (active === it.key ? "active" : "")} onClick={() => onSelect(it.key)}>{it.icon}{it.label}</div></div>;
+              })}
+            </div>
+            <div className="drawer-footer">
+              <div style={{fontSize:12,color:"#94a3b8",marginBottom:10}}>Logado: <strong style={{color:"#e2e8f0"}}>{userName}</strong></div>
+              <button className="btn btn-o btn-sm" style={{width:"100%"}} onClick={onLogout}><I.Logout s={18}/> Sair</button>
+            </div>
+          </div>
+        </React.Fragment>
+      );
+    }
+
+    // ============================================================
+    // MAIN APP
+    // ============================================================
+    function App() {
+      const [loading, setLoading] = useState(true);
+      const [screen, setScreen] = useState("login");
+      const [adminPage, setAdminPage] = useState("colaboradores");
+      const [loggedUser, setLoggedUser] = useState(null);
+      const [selectedWorker, setSelectedWorker] = useState(null);
+      const [drawerOpen, setDrawerOpen] = useState(false);
+
+      const [colaboradores, setColaboradores] = useState([]);
+      const [materiasPrimas, setMateriasPrimas] = useState([]);
+      const [produtos, setProdutos] = useState([]);
+      const [fases, setFases] = useState([]);
+      const [almoxarifado, setAlmoxarifado] = useState([]);
+      const [producao, setProducao] = useState([]);
+
+      const reload = async () => {
+        const [c, mp, p, f, a, pr] = await Promise.all([
+          db.getColaboradores(), db.getMateriasPrimas(), db.getProdutos(),
+          db.getFases(), db.getAlmoxarifado(), db.getProducao()
+        ]);
+        setColaboradores(c); setMateriasPrimas(mp); setProdutos(p);
+        setFases(f); setAlmoxarifado(a); setProducao(pr);
+      };
+
+      useEffect(() => { reload().then(() => setLoading(false)); }, []);
+
+      const handleLogin = (nome, senha) => {
+        const user = colaboradores.find(f => f.nome === nome && f.senha === senha);
+        if (!user) return false;
+        setLoggedUser(user); setSelectedWorker(user);
+        if (user.tipo === "administrador") { setScreen("admin"); setAdminPage("colaboradores"); }
+        else setScreen("choice");
+        return true;
+      };
+
+      const handleLogout = () => { setLoggedUser(null); setSelectedWorker(null); setScreen("login"); setDrawerOpen(false); };
+      const handleDrawerSelect = (key) => { setDrawerOpen(false); if (key === "__almox") setScreen("almoxarifado"); else if (key === "__prod") setScreen("producao"); else setAdminPage(key); };
+
+      if (loading) return <div className="loading-screen"><div className="spinner"/><div style={{color:"#94a3b8"}}>Conectando ao banco de dados...</div></div>;
+
+      return (
+        <div>
+          {screen === "login" && <LoginScreen onLogin={handleLogin} colaboradores={colaboradores}/>}
+
+          {screen === "choice" && (
+            <div className="choice-wrap">
+              <div style={{textAlign:"center",width:"100%",maxWidth:400,padding:"0 16px"}}>
+                <div style={{fontSize:22,fontWeight:700,marginBottom:6}}>Olá, {loggedUser.nome}!</div>
+                <div style={{fontSize:14,color:"#94a3b8",marginBottom:32}}>Selecione o que deseja registrar</div>
+                <div className="choice-grid">
+                  <div className="choice-card" onClick={() => setScreen("almoxarifado")}>
+                    <div style={{color:"#3b82f6"}}><I.Warehouse s={36}/></div>
+                    <div style={{fontSize:15,fontWeight:600}}>Almoxarifado</div>
+                    <div style={{fontSize:12,color:"#94a3b8"}}>Entrada de matéria prima</div>
+                  </div>
+                  <div className="choice-card" onClick={() => setScreen("producao")}>
+                    <div style={{color:"#10b981"}}><I.Factory s={36}/></div>
+                    <div style={{fontSize:15,fontWeight:600}}>Produção</div>
+                    <div style={{fontSize:12,color:"#94a3b8"}}>Registrar produção</div>
+                  </div>
+                </div>
+                <button className="btn btn-o" style={{marginTop:32,maxWidth:200,margin:"32px auto 0"}} onClick={handleLogout}><I.Logout s={18}/> Sair</button>
+              </div>
+            </div>
+          )}
+
+          {screen === "almoxarifado" && <AlmoxarifadoScreen user={loggedUser} materiasPrimas={materiasPrimas} almoxarifado={almoxarifado} reload={reload} onBack={() => setScreen(loggedUser.tipo === "administrador" ? "admin" : "choice")} onLogout={handleLogout}/>}
+          {screen === "producao" && <ProducaoScreen user={loggedUser} selectedWorker={selectedWorker} setSelectedWorker={setSelectedWorker} colaboradores={colaboradores} produtos={produtos} fases={fases} producao={producao} reload={reload} onBack={() => setScreen(loggedUser.tipo === "administrador" ? "admin" : "choice")} onLogout={handleLogout}/>}
+
+          {screen === "admin" && (
+            <React.Fragment>
+              {drawerOpen && <Drawer active={adminPage} onSelect={handleDrawerSelect} onLogout={handleLogout} userName={loggedUser.nome} onClose={() => setDrawerOpen(false)}/>}
+              <div className="admin-header">
+                <div style={{display:"flex",alignItems:"center",gap:12}}>
+                  <button className="btn btn-o btn-icon" onClick={() => setDrawerOpen(true)}><I.Menu/></button>
+                  <div style={{fontSize:16,fontWeight:700}}>Controle de Produção</div>
+                </div>
+                <div style={{fontSize:12,color:"#94a3b8"}}><strong style={{color:"#e2e8f0"}}>{loggedUser.nome}</strong></div>
+              </div>
+              <div className="admin-content">
+                {adminPage === "colaboradores" && <CrudColaboradores data={colaboradores} reload={reload}/>}
+                {adminPage === "produtos" && <CrudProdutos data={produtos} reload={reload}/>}
+                {adminPage === "materias" && <CrudMateriasPrimas data={materiasPrimas} reload={reload}/>}
+                {adminPage === "fases" && <CrudFases data={fases} reload={reload} produtos={produtos}/>}
+                {adminPage === "rel_producao" && <RelProducaoEtapa producao={producao} produtos={produtos} fases={fases}/>}
+                {adminPage === "rel_estoque" && <RelEstoque almoxarifado={almoxarifado}/>}
+                {adminPage === "rel_embalagem" && <RelEmbalagem producao={producao} produtos={produtos} fases={fases}/>}
+              </div>
+            </React.Fragment>
+          )}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // LOGIN
+    // ============================================================
+    function LoginScreen({ onLogin, colaboradores }) {
+      const [nome, setNome] = useState(""); const [senha, setSenha] = useState(""); const [error, setError] = useState("");
+      const submit = () => { if (!nome || !senha) { setError("Preencha todos os campos"); return; } if (!onLogin(nome, senha)) setError("Nome ou senha incorretos"); };
+      return (
+        <div className="login-wrap"><div className="login-card">
+          <div style={{textAlign:"center",marginBottom:16}}><div style={{display:"inline-flex",background:"rgba(59,130,246,.12)",borderRadius:14,padding:14}}><I.Factory s={28}/></div></div>
+          <div style={{fontSize:22,fontWeight:700,textAlign:"center",marginBottom:6}}>Controle de Produção</div>
+          <div style={{fontSize:14,textAlign:"center",color:"#94a3b8",marginBottom:28}}>Faça login para acessar o sistema</div>
+          {error && <div className="msg msg-err">{error}</div>}
+          <div className="fg"><label className="lbl">Colaborador</label><select className="sel" value={nome} onChange={e => { setNome(e.target.value); setError(""); }}><option value="">Selecione</option>{colaboradores.map(f => <option key={f.id} value={f.nome}>{f.nome}</option>)}</select></div>
+          <div className="fg"><label className="lbl">Senha</label><input type="password" className="inp" value={senha} onChange={e => { setSenha(e.target.value); setError(""); }} onKeyDown={e => e.key === "Enter" && submit()} placeholder="Digite sua senha"/></div>
+          <button className="btn btn-p" onClick={submit}>Entrar</button>
+        </div></div>
+      );
+    }
+
+    // ============================================================
+    // ALMOXARIFADO
+    // ============================================================
+    function AlmoxarifadoScreen({ user, materiasPrimas, almoxarifado, reload, onBack, onLogout }) {
+      const [produto, setProduto] = useState(""); const [cor, setCor] = useState(""); const [quantidade, setQuantidade] = useState(""); const [numeroNota, setNumeroNota] = useState(""); const [msg, setMsg] = useState(""); const [saving, setSaving] = useState(false);
+      const cores = produto ? [...new Set(materiasPrimas.filter(m => m.produto === produto).map(m => m.cor))] : [];
+      const produtosUnicos = [...new Set(materiasPrimas.map(m => m.produto))];
+      const salvar = async () => {
+        if (!produto || !cor || !quantidade || !numeroNota) { setMsg("Preencha todos os campos"); return; }
+        setSaving(true);
+        const mp = materiasPrimas.find(m => m.produto === produto);
+        await db.addAlmoxarifado({ produto, cor, quantidade: parseInt(quantidade), numeroNota, tipo: mp?.tipo || "", colaborador: user.nome, data: today() });
+        await reload();
+        setMsg("Entrada registrada com sucesso!"); setProduto(""); setCor(""); setQuantidade(""); setNumeroNota(""); setSaving(false);
+        setTimeout(() => setMsg(""), 3000);
+      };
+      return (
+        <div>
+          <div className="topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="btn btn-o btn-icon" onClick={onBack}><I.Back/></button><div><div style={{fontSize:16,fontWeight:700}}>Almoxarifado</div><div style={{fontSize:12,color:"#94a3b8"}}>Entrada de matéria prima</div></div></div><button className="btn btn-o btn-icon" onClick={onLogout}><I.Logout/></button></div>
+          <div className="content-area">
+            <div style={{fontSize:13,color:"#94a3b8",marginBottom:16}}>Colaborador: <strong style={{color:"#e2e8f0"}}>{user.nome}</strong></div>
+            <div className="card">
+              {msg && <div className={"msg " + (msg.includes("sucesso") ? "msg-ok" : "msg-err")}>{msg}</div>}
+              <div className="fg"><label className="lbl">Matéria Prima</label><select className="sel" value={produto} onChange={e => { setProduto(e.target.value); setCor(""); }}><option value="">Selecione</option>{produtosUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+              <div className="fg"><label className="lbl">Cor</label><select className="sel" value={cor} onChange={e => setCor(e.target.value)}><option value="">Selecione</option>{cores.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+              <div className="row"><div className="fg"><label className="lbl">Quantidade</label><input type="number" className="inp" value={quantidade} onChange={e => setQuantidade(e.target.value)} placeholder="0"/></div><div className="fg"><label className="lbl">Nº Nota (Lote)</label><input className="inp" value={numeroNota} onChange={e => setNumeroNota(e.target.value)} placeholder="Nº nota"/></div></div>
+              <button className="btn btn-s" onClick={salvar} disabled={saving}><I.Save/> {saving ? "Salvando..." : "Salvar Entrada"}</button>
+            </div>
+            <div style={{fontSize:15,fontWeight:600,marginBottom:12}}>Últimas Entradas</div>
+            {almoxarifado.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhuma entrada registrada</div>}
+            {almoxarifado.slice(0, 10).map(a => (
+              <div className="dcard" key={a.id}>
+                <div className="dcard-row"><span className="dcard-label">Data</span><span className="dcard-value">{a.data}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Matéria Prima</span><span className="dcard-value">{a.produto}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{a.cor}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Quantidade</span><span className="dcard-value" style={{fontWeight:700}}>{a.quantidade}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Nota/Lote</span><span className={bc("b")}>{a.numero_nota}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // PRODUÇÃO
+    // ============================================================
+    function ProducaoScreen({ user, selectedWorker, setSelectedWorker, colaboradores, produtos, fases, producao, reload, onBack, onLogout }) {
+      const [produto, setProduto] = useState(""); const [cor, setCor] = useState(""); const [fase, setFase] = useState(""); const [quantidade, setQuantidade] = useState("");
+      const [alterarData, setAlterarData] = useState(false); const [data, setData] = useState(today()); const [msg, setMsg] = useState(""); const [saving, setSaving] = useState(false);
+      const isAdmin = user.tipo === "administrador";
+      const fasesDisp = produto ? fases.filter(f => f.produto === produto).sort((a, b) => a.sequencia - b.sequencia) : [];
+      const cores = produto ? [...new Set(produtos.filter(p => p.produto === produto).map(p => p.cor))] : [];
+      const prodUnicos = [...new Set(produtos.map(p => p.produto))];
+      const salvar = async () => {
+        if (!produto || !cor || !fase || !quantidade) { setMsg("Preencha todos os campos"); return; }
+        setSaving(true);
+        await db.addProducao({ colaborador: selectedWorker?.nome || user.nome, produto, cor, fase, quantidade: parseInt(quantidade), data: alterarData ? data : today() });
+        await reload();
+        setMsg("Produção registrada com sucesso!"); setProduto(""); setCor(""); setFase(""); setQuantidade(""); setAlterarData(false); setData(today()); setSaving(false);
+        setTimeout(() => setMsg(""), 3000);
+      };
+      return (
+        <div>
+          <div className="topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="btn btn-o btn-icon" onClick={onBack}><I.Back/></button><div><div style={{fontSize:16,fontWeight:700}}>Produção</div><div style={{fontSize:12,color:"#94a3b8"}}>Registrar produção</div></div></div><button className="btn btn-o btn-icon" onClick={onLogout}><I.Logout/></button></div>
+          <div className="content-area">
+            <div className="fg"><label className="lbl">Colaborador</label>{isAdmin ? <select className="sel" value={selectedWorker?.id || ""} onChange={e => setSelectedWorker(colaboradores.find(c => c.id === e.target.value))}>{colaboradores.map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}</select> : <input className="inp" value={user.nome} disabled/>}</div>
+            <div className="card">
+              {msg && <div className={"msg " + (msg.includes("sucesso") ? "msg-ok" : "msg-err")}>{msg}</div>}
+              <div className="fg"><label className="lbl">Produto</label><select className="sel" value={produto} onChange={e => { setProduto(e.target.value); setCor(""); setFase(""); }}><option value="">Selecione</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+              <div className="row">
+                <div className="fg"><label className="lbl">Cor</label><select className="sel" value={cor} onChange={e => setCor(e.target.value)}><option value="">Selecione</option>{cores.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+                <div className="fg"><label className="lbl">Fase</label><select className="sel" value={fase} onChange={e => setFase(e.target.value)}><option value="">Selecione</option>{fasesDisp.map(f => <option key={f.id} value={f.fase}>{f.sequencia}. {f.fase}</option>)}</select></div>
+              </div>
+              <div className="fg"><label className="lbl">Quantidade</label><input type="number" className="inp" value={quantidade} onChange={e => setQuantidade(e.target.value)} placeholder="0"/></div>
+              <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
+                <label style={{display:"flex",alignItems:"center",gap:8,cursor:"pointer",fontSize:14,color:"#94a3b8"}}><input type="checkbox" checked={alterarData} onChange={e => { setAlterarData(e.target.checked); setData(today()); }} style={{accentColor:"#3b82f6",width:20,height:20}}/>Alterar Data</label>
+                {alterarData && <input type="date" className="inp" style={{width:"auto",flex:1}} value={data} onChange={e => setData(e.target.value)}/>}
+              </div>
+              <button className="btn btn-s" onClick={salvar} disabled={saving}><I.Save/> {saving ? "Salvando..." : "Salvar Produção"}</button>
+            </div>
+            <div style={{fontSize:15,fontWeight:600,marginBottom:12}}>Últimos Registros</div>
+            {producao.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum registro</div>}
+            {producao.slice(0, 10).map(p => (
+              <div className="dcard" key={p.id}>
+                <div className="dcard-row"><span className="dcard-label">Data</span><span className="dcard-value">{p.data}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Colaborador</span><span className="dcard-value">{p.colaborador}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{p.produto}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Fase</span><span className={bc("g")}>{p.fase}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Quantidade</span><span className="dcard-value" style={{fontWeight:700}}>{p.quantidade}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // CRUD COLABORADORES
+    // ============================================================
+    function CrudColaboradores({ data, reload }) {
+      const [modal, setModal] = useState(null); const [form, setForm] = useState({ nome:"", senha:"", tipo:"colaborador" }); const [saving, setSaving] = useState(false);
+      const openNew = () => { setForm({ nome:"", senha:"", tipo:"colaborador" }); setModal("new"); };
+      const openEdit = (f) => { setForm({ id:f.id, nome:f.nome, senha:f.senha, tipo:f.tipo }); setModal("edit"); };
+      const handleSave = async () => { if (!form.nome || !form.senha) return; setSaving(true); if (modal === "new") await db.addColaborador(form); else await db.updateColaborador(form.id, form); await reload(); setSaving(false); setModal(null); };
+      const handleDelete = async (id) => { if (data.find(f => f.id === id)?.tipo === "administrador" && data.filter(f => f.tipo === "administrador").length <= 1) return; await db.deleteColaborador(id); await reload(); };
+      return (
+        <div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:12}}>
+            <div><div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Colaboradores</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:4}}>Gerenciar colaboradores</div></div>
+            <button className="btn btn-p btn-sm" onClick={openNew}><I.Plus/> Novo</button>
+          </div>
+          {data.map(f => (
+            <div className="dcard" key={f.id}>
+              <div className="dcard-row"><span className="dcard-label">Nome</span><span className="dcard-value">{f.nome}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Tipo</span><span className={bc(f.tipo === "administrador" ? "b" : "g")}>{f.tipo === "administrador" ? "Admin" : "Colaborador"}</span></div>
+              <div className="dcard-actions"><button className="btn btn-e btn-sm" style={{flex:1}} onClick={() => openEdit(f)}><I.Edit s={16}/> Editar</button><button className="btn btn-d btn-sm" style={{flex:1}} onClick={() => handleDelete(f.id)}><I.Trash s={16}/> Excluir</button></div>
+            </div>
+          ))}
+          {modal && <Modal title={modal === "new" ? "Novo Colaborador" : "Editar Colaborador"} onClose={() => setModal(null)}>
+            <div className="fg"><label className="lbl">Nome</label><input className="inp" value={form.nome} onChange={e => setForm({...form, nome:e.target.value})}/></div>
+            <div className="fg"><label className="lbl">Senha</label><input className="inp" type="password" value={form.senha} onChange={e => setForm({...form, senha:e.target.value})}/></div>
+            <div className="fg"><label className="lbl">Tipo</label><select className="sel" value={form.tipo} onChange={e => setForm({...form, tipo:e.target.value})}><option value="colaborador">Colaborador</option><option value="administrador">Administrador</option></select></div>
+            <div className="row" style={{marginTop:20}}><button className="btn btn-o" onClick={() => setModal(null)}>Cancelar</button><button className="btn btn-p" disabled={saving} onClick={handleSave}><I.Save s={18}/> {saving ? "..." : "Salvar"}</button></div>
+          </Modal>}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // CRUD PRODUTOS
+    // ============================================================
+    function CrudProdutos({ data, reload }) {
+      const [modal, setModal] = useState(null); const [form, setForm] = useState({ produto:"", cor:"", tipo:"Unidade", valorServicoEmbalagem:"" }); const [saving, setSaving] = useState(false);
+      const openNew = () => { setForm({ produto:"", cor:"", tipo:"Unidade", valorServicoEmbalagem:"" }); setModal("new"); };
+      const openEdit = (p) => { setForm({ id:p.id, produto:p.produto, cor:p.cor, tipo:p.tipo, valorServicoEmbalagem:p.valor_servico_embalagem || "" }); setModal("edit"); };
+      const handleSave = async () => { if (!form.produto || !form.cor) return; setSaving(true); if (modal === "new") await db.addProduto(form); else await db.updateProduto(form.id, form); await reload(); setSaving(false); setModal(null); };
+      const handleDelete = async (id) => { await db.deleteProduto(id); await reload(); };
+      return (
+        <div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:12}}>
+            <div><div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Produtos</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:4}}>Cadastro de produtos acabados</div></div>
+            <button className="btn btn-p btn-sm" onClick={openNew}><I.Plus/> Novo</button>
+          </div>
+          {data.map(p => (
+            <div className="dcard" key={p.id}>
+              <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{p.produto}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{p.cor}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Tipo</span><span className={bc(p.tipo === "Par" ? "y" : "g")}>{p.tipo}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Valor Emb.</span><span className="dcard-value">R$ {(p.valor_servico_embalagem || 0).toFixed(2)}</span></div>
+              <div className="dcard-actions"><button className="btn btn-e btn-sm" style={{flex:1}} onClick={() => openEdit(p)}><I.Edit s={16}/> Editar</button><button className="btn btn-d btn-sm" style={{flex:1}} onClick={() => handleDelete(p.id)}><I.Trash s={16}/> Excluir</button></div>
+            </div>
+          ))}
+          {modal && <Modal title={modal === "new" ? "Novo Produto" : "Editar Produto"} onClose={() => setModal(null)}>
+            <div className="fg"><label className="lbl">Produto</label><input className="inp" value={form.produto} onChange={e => setForm({...form, produto:e.target.value})}/></div>
+            <div className="fg"><label className="lbl">Cor</label><input className="inp" value={form.cor} onChange={e => setForm({...form, cor:e.target.value})}/></div>
+            <div className="fg"><label className="lbl">Tipo</label><select className="sel" value={form.tipo} onChange={e => setForm({...form, tipo:e.target.value})}><option value="Unidade">Unidade</option><option value="Par">Par</option></select></div>
+            <div className="fg"><label className="lbl">Valor Embalagem (R$)</label><input type="number" step="0.01" className="inp" value={form.valorServicoEmbalagem} onChange={e => setForm({...form, valorServicoEmbalagem:e.target.value})} placeholder="0.00"/></div>
+            <div className="row" style={{marginTop:20}}><button className="btn btn-o" onClick={() => setModal(null)}>Cancelar</button><button className="btn btn-p" disabled={saving} onClick={handleSave}><I.Save s={18}/> {saving ? "..." : "Salvar"}</button></div>
+          </Modal>}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // CRUD MATÉRIAS PRIMAS
+    // ============================================================
+    function CrudMateriasPrimas({ data, reload }) {
+      const [modal, setModal] = useState(null); const [form, setForm] = useState({ produto:"", cor:"", tipo:"" }); const [saving, setSaving] = useState(false);
+      const openNew = () => { setForm({ produto:"", cor:"", tipo:"" }); setModal("new"); };
+      const openEdit = (m) => { setForm({ id:m.id, produto:m.produto, cor:m.cor, tipo:m.tipo }); setModal("edit"); };
+      const handleSave = async () => { if (!form.produto || !form.cor) return; setSaving(true); if (modal === "new") await db.addMateriaPrima(form); else await db.updateMateriaPrima(form.id, form); await reload(); setSaving(false); setModal(null); };
+      const handleDelete = async (id) => { await db.deleteMateriaPrima(id); await reload(); };
+      return (
+        <div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:12}}>
+            <div><div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Matérias Primas</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:4}}>Cadastro de matérias primas</div></div>
+            <button className="btn btn-p btn-sm" onClick={openNew}><I.Plus/> Nova</button>
+          </div>
+          {data.map(m => (
+            <div className="dcard" key={m.id}>
+              <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{m.produto}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{m.cor}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Tipo</span><span className="dcard-value">{m.tipo}</span></div>
+              <div className="dcard-actions"><button className="btn btn-e btn-sm" style={{flex:1}} onClick={() => openEdit(m)}><I.Edit s={16}/> Editar</button><button className="btn btn-d btn-sm" style={{flex:1}} onClick={() => handleDelete(m.id)}><I.Trash s={16}/> Excluir</button></div>
+            </div>
+          ))}
+          {modal && <Modal title={modal === "new" ? "Nova Matéria Prima" : "Editar Matéria Prima"} onClose={() => setModal(null)}>
+            <div className="fg"><label className="lbl">Produto</label><input className="inp" value={form.produto} onChange={e => setForm({...form, produto:e.target.value})}/></div>
+            <div className="fg"><label className="lbl">Cor</label><input className="inp" value={form.cor} onChange={e => setForm({...form, cor:e.target.value})}/></div>
+            <div className="fg"><label className="lbl">Tipo</label><input className="inp" value={form.tipo} onChange={e => setForm({...form, tipo:e.target.value})}/></div>
+            <div className="row" style={{marginTop:20}}><button className="btn btn-o" onClick={() => setModal(null)}>Cancelar</button><button className="btn btn-p" disabled={saving} onClick={handleSave}><I.Save s={18}/> {saving ? "..." : "Salvar"}</button></div>
+          </Modal>}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // CRUD FASES
+    // ============================================================
+    function CrudFases({ data, reload, produtos }) {
+      const [modal, setModal] = useState(null); const [form, setForm] = useState({ produto:"", fase:"", sequencia:"" }); const [filtro, setFiltro] = useState(""); const [saving, setSaving] = useState(false);
+      const prodUnicos = [...new Set(produtos.map(p => p.produto))];
+      const filtered = filtro ? data.filter(f => f.produto === filtro) : data;
+      const sorted = [...filtered].sort((a, b) => a.produto.localeCompare(b.produto) || a.sequencia - b.sequencia);
+      const openNew = () => { setForm({ produto: filtro || "", fase:"", sequencia:"" }); setModal("new"); };
+      const openEdit = (f) => { setForm({ id:f.id, produto:f.produto, fase:f.fase, sequencia:f.sequencia }); setModal("edit"); };
+      const handleSave = async () => { if (!form.produto || !form.fase || !form.sequencia) return; setSaving(true); const entry = { ...form, sequencia: parseInt(form.sequencia) }; if (modal === "new") await db.addFase(entry); else await db.updateFase(form.id, entry); await reload(); setSaving(false); setModal(null); };
+      const handleDelete = async (id) => { await db.deleteFase(id); await reload(); };
+      return (
+        <div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:12}}>
+            <div><div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Fases de Produção</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:4}}>Etapas por produto</div></div>
+            <button className="btn btn-p btn-sm" onClick={openNew}><I.Plus/> Nova</button>
+          </div>
+          <div className="fg"><select className="sel" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="">Todos os produtos</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+          {sorted.map(f => (
+            <div className="dcard" key={f.id}>
+              <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{f.produto}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Sequência</span><span className={bc("b")}>{f.sequencia}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Fase</span><span className="dcard-value">{f.fase}</span></div>
+              <div className="dcard-actions"><button className="btn btn-e btn-sm" style={{flex:1}} onClick={() => openEdit(f)}><I.Edit s={16}/> Editar</button><button className="btn btn-d btn-sm" style={{flex:1}} onClick={() => handleDelete(f.id)}><I.Trash s={16}/> Excluir</button></div>
+            </div>
+          ))}
+          {modal && <Modal title={modal === "new" ? "Nova Fase" : "Editar Fase"} onClose={() => setModal(null)}>
+            <div className="fg"><label className="lbl">Produto</label><select className="sel" value={form.produto} onChange={e => setForm({...form, produto:e.target.value})}><option value="">Selecione</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+            <div className="fg"><label className="lbl">Fase</label><input className="inp" value={form.fase} onChange={e => setForm({...form, fase:e.target.value})}/></div>
+            <div className="fg"><label className="lbl">Sequência</label><input type="number" className="inp" value={form.sequencia} onChange={e => setForm({...form, sequencia:e.target.value})} placeholder="1"/></div>
+            <div className="row" style={{marginTop:20}}><button className="btn btn-o" onClick={() => setModal(null)}>Cancelar</button><button className="btn btn-p" disabled={saving} onClick={handleSave}><I.Save s={18}/> {saving ? "..." : "Salvar"}</button></div>
+          </Modal>}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // RELATÓRIOS
+    // ============================================================
+    function RelProducaoEtapa({ producao, produtos, fases }) {
+      const [filtro, setFiltro] = useState("");
+      const prodUnicos = [...new Set(produtos.map(p => p.produto))];
+      const dados = {};
+      producao.forEach(p => { if (filtro && p.produto !== filtro) return; const key = p.produto+"|||"+p.fase; if (!dados[key]) dados[key] = { produto:p.produto, fase:p.fase, quantidade:0 }; dados[key].quantidade += p.quantidade; });
+      const rows = Object.values(dados).sort((a,b) => { if (a.produto !== b.produto) return a.produto.localeCompare(b.produto); const fa = fases.find(f => f.produto === a.produto && f.fase === a.fase); const fb = fases.find(f => f.produto === b.produto && f.fase === b.fase); return (fa?.sequencia||0) - (fb?.sequencia||0); });
+      const totalProd = rows.reduce((s,r) => s + r.quantidade, 0);
+      const maxQtd = Math.max(...rows.map(x => x.quantidade), 1);
+      return (
+        <div>
+          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Produção por Etapa</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Quantidade produzida em cada fase</div>
+          <div className="stats"><div className="stat"><div className="stat-v">{rows.length}</div><div className="stat-l">Etapas ativas</div></div><div className="stat"><div className="stat-v" style={{color:"#3b82f6"}}>{totalProd}</div><div className="stat-l">Total produzido</div></div></div>
+          <div className="fg"><select className="sel" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="">Todos os produtos</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+          {rows.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum dado</div>}
+          {rows.map((r,i) => { const pct = (r.quantidade/maxQtd)*100; return (
+            <div className="dcard" key={i}>
+              <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{r.produto}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Fase</span><span className={bc("g")}>{r.fase}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Quantidade</span><span className="dcard-value" style={{fontWeight:700,fontSize:18}}>{r.quantidade}</span></div>
+              <div style={{marginTop:8}}><div className="prog-bg"><div className="prog-fill" style={{width:pct+"%"}}/></div></div>
+            </div>
+          ); })}
+        </div>
+      );
+    }
+
+    function RelEstoque({ almoxarifado }) {
+      const estoque = {};
+      almoxarifado.forEach(a => { const key = a.produto+"|||"+a.cor; if (!estoque[key]) estoque[key] = { produto:a.produto, cor:a.cor, entrada:0, notas:[] }; estoque[key].entrada += a.quantidade; if (!estoque[key].notas.includes(a.numero_nota)) estoque[key].notas.push(a.numero_nota); });
+      const rows = Object.values(estoque);
+      const totalEntrada = rows.reduce((s,r) => s + r.entrada, 0);
+      return (
+        <div>
+          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Estoque de Matéria Prima</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Controle de entradas</div>
+          <div className="stats"><div className="stat"><div className="stat-v">{rows.length}</div><div className="stat-l">Itens</div></div><div className="stat"><div className="stat-v" style={{color:"#10b981"}}>{totalEntrada}</div><div className="stat-l">Total entradas</div></div></div>
+          {rows.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhuma matéria prima em estoque</div>}
+          {rows.map((r,i) => (
+            <div className="dcard" key={i}>
+              <div className="dcard-row"><span className="dcard-label">Matéria Prima</span><span className="dcard-value">{r.produto}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{r.cor}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Qtd Entrada</span><span className="dcard-value" style={{fontWeight:700,fontSize:18}}>{r.entrada}</span></div>
+              <div style={{marginTop:8,display:"flex",gap:6,flexWrap:"wrap"}}>{r.notas.map(n => <span key={n} className={bc("b")}>{n}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function RelEmbalagem({ producao, produtos, fases }) {
+      const lastPhase = {};
+      fases.forEach(f => { if (!lastPhase[f.produto] || f.sequencia > lastPhase[f.produto].sequencia) lastPhase[f.produto] = f; });
+      const embalagem = {};
+      producao.forEach(p => { const last = lastPhase[p.produto]; if (!last || p.fase !== last.fase) return; const key = p.produto+"|||"+p.cor; if (!embalagem[key]) embalagem[key] = { produto:p.produto, cor:p.cor, quantidade:0 }; embalagem[key].quantidade += p.quantidade; });
+      const rows = Object.values(embalagem).map(r => { const prod = produtos.find(p => p.produto === r.produto && p.cor === r.cor) || produtos.find(p => p.produto === r.produto); const tipo = prod?.tipo || "Unidade"; const valor = prod?.valor_servico_embalagem || 0; const qtdFinal = tipo === "Par" ? Math.floor(r.quantidade/2) : r.quantidade; const total = qtdFinal * valor; return { ...r, tipo, valor, qtdFinal, total }; });
+      const totalGeral = rows.reduce((s,r) => s + r.total, 0);
+      return (
+        <div>
+          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Valores de Embalagem</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Serviço terceirizado</div>
+          <div className="stats"><div className="stat"><div className="stat-v">{rows.length}</div><div className="stat-l">Produtos</div></div><div className="stat"><div className="stat-v" style={{color:"#f59e0b"}}>R$ {totalGeral.toFixed(2)}</div><div className="stat-l">Total a pagar</div></div></div>
+          {rows.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum dado</div>}
+          {rows.map((r,i) => (
+            <div className="dcard" key={i}>
+              <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{r.produto}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{r.cor}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Tipo</span><span className={bc(r.tipo === "Par" ? "y" : "g")}>{r.tipo}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Qtd Produzida</span><span className="dcard-value">{r.quantidade}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Qtd Final</span><span className="dcard-value" style={{fontWeight:700}}>{r.qtdFinal}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Valor Unit.</span><span className="dcard-value">R$ {r.valor.toFixed(2)}</span></div>
+              <div className="dcard-row" style={{paddingTop:8,borderTop:"1px solid #2a2e3d"}}><span className="dcard-label" style={{fontSize:13,fontWeight:700}}>Total</span><span className="dcard-value" style={{fontWeight:700,fontSize:18,color:"#f59e0b"}}>R$ {r.total.toFixed(2)}</span></div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    ReactDOM.render(<App/>, document.getElementById('root'));
+  </script>
+</body>
+</html>
