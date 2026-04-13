@@ -121,94 +121,87 @@
     // ============================================================
     const db = {
       // COLABORADORES
-      async getColaboradores() {
-        const { data } = await supabase.from('colaboradores').select('*').order('nome');
-        return data || [];
-      },
-      async addColaborador(c) {
-        const { data } = await supabase.from('colaboradores').insert([{ nome: c.nome, senha: c.senha, tipo: c.tipo }]).select();
-        return data?.[0];
-      },
-      async updateColaborador(id, c) {
-        await supabase.from('colaboradores').update({ nome: c.nome, senha: c.senha, tipo: c.tipo }).eq('id', id);
-      },
-      async deleteColaborador(id) {
-        await supabase.from('colaboradores').delete().eq('id', id);
-      },
+      async getColaboradores() { const { data } = await supabase.from('colaboradores').select('*').order('nome'); return data || []; },
+      async addColaborador(c) { const { data } = await supabase.from('colaboradores').insert([{ nome: c.nome, senha: c.senha, tipo: c.tipo }]).select(); return data?.[0]; },
+      async updateColaborador(id, c) { await supabase.from('colaboradores').update({ nome: c.nome, senha: c.senha, tipo: c.tipo }).eq('id', id); },
+      async deleteColaborador(id) { await supabase.from('colaboradores').delete().eq('id', id); },
 
       // MATÉRIAS PRIMAS
-      async getMateriasPrimas() {
-        const { data } = await supabase.from('materias_primas').select('*').order('produto');
-        return data || [];
-      },
-      async addMateriaPrima(m) {
-        const { data } = await supabase.from('materias_primas').insert([{ produto: m.produto, cor: m.cor, tipo: m.tipo }]).select();
-        return data?.[0];
-      },
-      async updateMateriaPrima(id, m) {
-        await supabase.from('materias_primas').update({ produto: m.produto, cor: m.cor, tipo: m.tipo }).eq('id', id);
-      },
-      async deleteMateriaPrima(id) {
-        await supabase.from('materias_primas').delete().eq('id', id);
-      },
+      async getMateriasPrimas() { const { data } = await supabase.from('materias_primas').select('*').order('produto'); return data || []; },
+      async addMateriaPrima(m) { const { data } = await supabase.from('materias_primas').insert([{ produto: m.produto, cor: m.cor, tipo: m.tipo }]).select(); return data?.[0]; },
+      async updateMateriaPrima(id, m) { await supabase.from('materias_primas').update({ produto: m.produto, cor: m.cor, tipo: m.tipo }).eq('id', id); },
+      async deleteMateriaPrima(id) { await supabase.from('materias_primas').delete().eq('id', id); },
 
       // PRODUTOS
-      async getProdutos() {
-        const { data } = await supabase.from('produtos').select('*').order('produto');
-        return data || [];
-      },
-      async addProduto(p) {
-        const { data } = await supabase.from('produtos').insert([{ produto: p.produto, cor: p.cor, tipo: p.tipo, valor_servico_embalagem: p.valorServicoEmbalagem || 0 }]).select();
-        return data?.[0];
-      },
-      async updateProduto(id, p) {
-        await supabase.from('produtos').update({ produto: p.produto, cor: p.cor, tipo: p.tipo, valor_servico_embalagem: p.valorServicoEmbalagem || 0 }).eq('id', id);
-      },
-      async deleteProduto(id) {
-        await supabase.from('produtos').delete().eq('id', id);
-      },
+      async getProdutos() { const { data } = await supabase.from('produtos').select('*').order('produto'); return data || []; },
+      async addProduto(p) { const { data } = await supabase.from('produtos').insert([{ produto: p.produto, cor: p.cor, tipo: p.tipo, valor_servico_embalagem: p.valorServicoEmbalagem || 0 }]).select(); return data?.[0]; },
+      async updateProduto(id, p) { await supabase.from('produtos').update({ produto: p.produto, cor: p.cor, tipo: p.tipo, valor_servico_embalagem: p.valorServicoEmbalagem || 0 }).eq('id', id); },
+      async deleteProduto(id) { await supabase.from('produtos').delete().eq('id', id); },
 
       // FASES
-      async getFases() {
-        const { data } = await supabase.from('fases').select('*').order('produto').order('sequencia');
-        return data || [];
-      },
-      async addFase(f) {
-        const { data } = await supabase.from('fases').insert([{ produto: f.produto, fase: f.fase, sequencia: f.sequencia }]).select();
-        return data?.[0];
-      },
-      async updateFase(id, f) {
-        await supabase.from('fases').update({ produto: f.produto, fase: f.fase, sequencia: f.sequencia }).eq('id', id);
-      },
-      async deleteFase(id) {
-        await supabase.from('fases').delete().eq('id', id);
-      },
+      async getFases() { const { data } = await supabase.from('fases').select('*').order('produto').order('sequencia'); return data || []; },
+      async addFase(f) { const { data } = await supabase.from('fases').insert([{ produto: f.produto, fase: f.fase, sequencia: f.sequencia, pecas_por_unidade: f.pecas_por_unidade || 1 }]).select(); return data?.[0]; },
+      async updateFase(id, f) { await supabase.from('fases').update({ produto: f.produto, fase: f.fase, sequencia: f.sequencia, pecas_por_unidade: f.pecas_por_unidade || 1 }).eq('id', id); },
+      async deleteFase(id) { await supabase.from('fases').delete().eq('id', id); },
 
       // ALMOXARIFADO
-      async getAlmoxarifado() {
-        const { data } = await supabase.from('almoxarifado').select('*').order('created_at', { ascending: false });
-        return data || [];
-      },
-      async addAlmoxarifado(a) {
-        const { data } = await supabase.from('almoxarifado').insert([{
-          produto: a.produto, cor: a.cor, numero_nota: a.numeroNota, tipo: a.tipo,
-          quantidade: a.quantidade, colaborador: a.colaborador, data: a.data
-        }]).select();
-        return data?.[0];
-      },
+      async getAlmoxarifado() { const { data } = await supabase.from('almoxarifado').select('*').order('created_at', { ascending: false }); return data || []; },
+      async addAlmoxarifado(a) { const { data } = await supabase.from('almoxarifado').insert([{
+        produto: a.produto, cor: a.cor, numero_nota: a.numeroNota, tipo: a.tipo,
+        quantidade: a.quantidade, colaborador: a.colaborador, data: a.data,
+        quantidade_rolos: a.quantidade_rolos || 0, metros_por_rolo: a.metros_por_rolo || 0, metros_totais: a.metros_totais || 0
+      }]).select(); return data?.[0]; },
 
       // PRODUÇÃO
-      async getProducao() {
-        const { data } = await supabase.from('producao').select('*').order('created_at', { ascending: false });
-        return data || [];
+      async getProducao() { const { data } = await supabase.from('producao').select('*').order('created_at', { ascending: false }); return data || []; },
+      async addProducao(p) { const { data } = await supabase.from('producao').insert([{
+        colaborador: p.colaborador, produto: p.produto, cor: p.cor,
+        fase: p.fase, quantidade: p.quantidade, data: p.data
+      }]).select(); return data?.[0]; },
+
+      // PRODUTO x MATÉRIA PRIMA
+      async getProdutoMateriaPrima() { const { data } = await supabase.from('produto_materia_prima').select('*').order('produto'); return data || []; },
+      async addProdutoMateriaPrima(pm) { const { data } = await supabase.from('produto_materia_prima').insert([{
+        produto: pm.produto, materia_prima: pm.materia_prima, cor_materia_prima: pm.cor_materia_prima || '', medida_corte_cm: pm.medida_corte_cm
+      }]).select(); return data?.[0]; },
+      async updateProdutoMateriaPrima(id, pm) { await supabase.from('produto_materia_prima').update({
+        produto: pm.produto, materia_prima: pm.materia_prima, cor_materia_prima: pm.cor_materia_prima || '', medida_corte_cm: pm.medida_corte_cm
+      }).eq('id', id); },
+      async deleteProdutoMateriaPrima(id) { await supabase.from('produto_materia_prima').delete().eq('id', id); },
+
+      // ESTOQUE POR FASE
+      async getEstoqueFase() { const { data } = await supabase.from('estoque_fase').select('*'); return data || []; },
+      async upsertEstoqueFase(ef) {
+        const { data: existing } = await supabase.from('estoque_fase').select('*').eq('produto', ef.produto).eq('cor', ef.cor).eq('fase', ef.fase).maybeSingle();
+        if (existing) {
+          await supabase.from('estoque_fase').update({ quantidade: existing.quantidade + ef.quantidade }).eq('id', existing.id);
+        } else {
+          await supabase.from('estoque_fase').insert([{ produto: ef.produto, cor: ef.cor, fase: ef.fase, sequencia: ef.sequencia, quantidade: ef.quantidade }]);
+        }
       },
-      async addProducao(p) {
-        const { data } = await supabase.from('producao').insert([{
-          colaborador: p.colaborador, produto: p.produto, cor: p.cor,
-          fase: p.fase, quantidade: p.quantidade, data: p.data
-        }]).select();
-        return data?.[0];
+      async debitEstoqueFase(produto, cor, fase, qtd) {
+        const { data: existing } = await supabase.from('estoque_fase').select('*').eq('produto', produto).eq('cor', cor).eq('fase', fase).maybeSingle();
+        if (existing && existing.quantidade >= qtd) {
+          await supabase.from('estoque_fase').update({ quantidade: existing.quantidade - qtd }).eq('id', existing.id);
+          return true;
+        }
+        return false;
       },
+
+      // MOVIMENTAÇÃO MATÉRIA PRIMA (baixa em metros)
+      async getMovimentacaoMP() { const { data } = await supabase.from('movimentacao_materia_prima').select('*').order('created_at', { ascending: false }); return data || []; },
+      async addMovimentacaoMP(m) { await supabase.from('movimentacao_materia_prima').insert([{
+        materia_prima: m.materia_prima, cor: m.cor, produto: m.produto,
+        metros_utilizados: m.metros_utilizados, unidades_cortadas: m.unidades_cortadas,
+        colaborador: m.colaborador, data: m.data
+      }]); },
+
+      // PAGAMENTOS EMBALAGEM
+      async getPagamentosEmbalagem() { const { data } = await supabase.from('pagamentos_embalagem').select('*').order('created_at', { ascending: false }); return data || []; },
+      async addPagamentoEmbalagem(p) { await supabase.from('pagamentos_embalagem').insert([{
+        colaborador: p.colaborador, produto: p.produto, cor: p.cor,
+        quantidade: p.quantidade, valor_unitario: p.valor_unitario, valor_total: p.valor_total, data_pagamento: p.data_pagamento
+      }]); },
     };
 
     // ============================================================
@@ -259,9 +252,11 @@
         { key:"colaboradores", label:"Colaboradores", icon:<I.Users/>, sec:"CADASTROS" },
         { key:"produtos", label:"Produtos", icon:<I.Package/>, sec:"CADASTROS" },
         { key:"materias", label:"Matérias Primas", icon:<I.RawMat/>, sec:"CADASTROS" },
+        { key:"produto_mp", label:"Produto x Mat. Prima", icon:<I.Layers/>, sec:"CADASTROS" },
         { key:"fases", label:"Fases de Produção", icon:<I.Layers/>, sec:"CADASTROS" },
-        { key:"rel_producao", label:"Produção por Etapa", icon:<I.Chart/>, sec:"RELATÓRIOS" },
+        { key:"rel_producao", label:"Dashboard Produção", icon:<I.Chart/>, sec:"RELATÓRIOS" },
         { key:"rel_estoque", label:"Estoque Mat. Prima", icon:<I.Warehouse/>, sec:"RELATÓRIOS" },
+        { key:"rel_estoque_fase", label:"Estoque por Fase", icon:<I.Layers/>, sec:"RELATÓRIOS" },
         { key:"rel_embalagem", label:"Valores Embalagem", icon:<I.Dollar/>, sec:"RELATÓRIOS" },
         { key:"__almox", label:"Almoxarifado", icon:<I.Warehouse/>, sec:"OPERAÇÕES" },
         { key:"__prod", label:"Produção", icon:<I.Factory/>, sec:"OPERAÇÕES" },
@@ -308,14 +303,22 @@
       const [fases, setFases] = useState([]);
       const [almoxarifado, setAlmoxarifado] = useState([]);
       const [producao, setProducao] = useState([]);
+      const [produtoMP, setProdutoMP] = useState([]);
+      const [estoqueFase, setEstoqueFase] = useState([]);
+      const [movimentacaoMP, setMovimentacaoMP] = useState([]);
+      const [pagamentosEmb, setPagamentosEmb] = useState([]);
 
       const reload = async () => {
-        const [c, mp, p, f, a, pr] = await Promise.all([
+        const [c, mp, p, f, a, pr, pmp, ef, mmp, pe] = await Promise.all([
           db.getColaboradores(), db.getMateriasPrimas(), db.getProdutos(),
-          db.getFases(), db.getAlmoxarifado(), db.getProducao()
+          db.getFases(), db.getAlmoxarifado(), db.getProducao(),
+          db.getProdutoMateriaPrima(), db.getEstoqueFase(), db.getMovimentacaoMP(),
+          db.getPagamentosEmbalagem()
         ]);
         setColaboradores(c); setMateriasPrimas(mp); setProdutos(p);
         setFases(f); setAlmoxarifado(a); setProducao(pr);
+        setProdutoMP(pmp); setEstoqueFase(ef); setMovimentacaoMP(mmp);
+        setPagamentosEmb(pe);
       };
 
       useEffect(() => { reload().then(() => setLoading(false)); }, []);
@@ -361,7 +364,7 @@
           )}
 
           {screen === "almoxarifado" && <AlmoxarifadoScreen user={loggedUser} materiasPrimas={materiasPrimas} almoxarifado={almoxarifado} reload={reload} onBack={() => setScreen(loggedUser.tipo === "administrador" ? "admin" : "choice")} onLogout={handleLogout}/>}
-          {screen === "producao" && <ProducaoScreen user={loggedUser} selectedWorker={selectedWorker} setSelectedWorker={setSelectedWorker} colaboradores={colaboradores} produtos={produtos} fases={fases} producao={producao} reload={reload} onBack={() => setScreen(loggedUser.tipo === "administrador" ? "admin" : "choice")} onLogout={handleLogout}/>}
+          {screen === "producao" && <ProducaoScreen user={loggedUser} selectedWorker={selectedWorker} setSelectedWorker={setSelectedWorker} colaboradores={colaboradores} produtos={produtos} fases={fases} producao={producao} produtoMP={produtoMP} estoqueFase={estoqueFase} almoxarifado={almoxarifado} movimentacaoMP={movimentacaoMP} reload={reload} onBack={() => setScreen(loggedUser.tipo === "administrador" ? "admin" : "choice")} onLogout={handleLogout}/>}
 
           {screen === "admin" && (
             <React.Fragment>
@@ -377,10 +380,12 @@
                 {adminPage === "colaboradores" && <CrudColaboradores data={colaboradores} reload={reload}/>}
                 {adminPage === "produtos" && <CrudProdutos data={produtos} reload={reload}/>}
                 {adminPage === "materias" && <CrudMateriasPrimas data={materiasPrimas} reload={reload}/>}
+                {adminPage === "produto_mp" && <CrudProdutoMP data={produtoMP} reload={reload} produtos={produtos} materiasPrimas={materiasPrimas}/>}
                 {adminPage === "fases" && <CrudFases data={fases} reload={reload} produtos={produtos}/>}
-                {adminPage === "rel_producao" && <RelProducaoEtapa producao={producao} produtos={produtos} fases={fases}/>}
-                {adminPage === "rel_estoque" && <RelEstoque almoxarifado={almoxarifado}/>}
-                {adminPage === "rel_embalagem" && <RelEmbalagem producao={producao} produtos={produtos} fases={fases}/>}
+                {adminPage === "rel_producao" && <RelProducaoEtapa producao={producao} produtos={produtos} fases={fases} colaboradores={colaboradores}/>}
+                {adminPage === "rel_estoque" && <RelEstoque almoxarifado={almoxarifado} movimentacaoMP={movimentacaoMP}/>}
+                {adminPage === "rel_estoque_fase" && <RelEstoqueFase estoqueFase={estoqueFase} produtos={produtos} fases={fases}/>}
+                {adminPage === "rel_embalagem" && <RelEmbalagem producao={producao} produtos={produtos} fases={fases} colaboradores={colaboradores} pagamentosEmb={pagamentosEmb} reload={reload}/>}
               </div>
             </React.Fragment>
           )}
@@ -411,16 +416,20 @@
     // ALMOXARIFADO
     // ============================================================
     function AlmoxarifadoScreen({ user, materiasPrimas, almoxarifado, reload, onBack, onLogout }) {
-      const [produto, setProduto] = useState(""); const [cor, setCor] = useState(""); const [quantidade, setQuantidade] = useState(""); const [numeroNota, setNumeroNota] = useState(""); const [msg, setMsg] = useState(""); const [saving, setSaving] = useState(false);
+      const [produto, setProduto] = useState(""); const [cor, setCor] = useState(""); const [numeroNota, setNumeroNota] = useState("");
+      const [qtdRolos, setQtdRolos] = useState(""); const [metrosPorRolo, setMetrosPorRolo] = useState("");
+      const [msg, setMsg] = useState(""); const [saving, setSaving] = useState(false);
       const cores = produto ? [...new Set(materiasPrimas.filter(m => m.produto === produto).map(m => m.cor))] : [];
       const produtosUnicos = [...new Set(materiasPrimas.map(m => m.produto))];
+      const metrosTotais = (parseFloat(qtdRolos) || 0) * (parseFloat(metrosPorRolo) || 0);
       const salvar = async () => {
-        if (!produto || !cor || !quantidade || !numeroNota) { setMsg("Preencha todos os campos"); return; }
+        if (!produto || !cor || !qtdRolos || !metrosPorRolo || !numeroNota) { setMsg("Preencha todos os campos"); return; }
         setSaving(true);
         const mp = materiasPrimas.find(m => m.produto === produto);
-        await db.addAlmoxarifado({ produto, cor, quantidade: parseInt(quantidade), numeroNota, tipo: mp?.tipo || "", colaborador: user.nome, data: today() });
+        await db.addAlmoxarifado({ produto, cor, quantidade: parseInt(qtdRolos), numeroNota, tipo: mp?.tipo || "", colaborador: user.nome, data: today(),
+          quantidade_rolos: parseInt(qtdRolos), metros_por_rolo: parseFloat(metrosPorRolo), metros_totais: metrosTotais });
         await reload();
-        setMsg("Entrada registrada com sucesso!"); setProduto(""); setCor(""); setQuantidade(""); setNumeroNota(""); setSaving(false);
+        setMsg("Entrada registrada com sucesso!"); setProduto(""); setCor(""); setQtdRolos(""); setMetrosPorRolo(""); setNumeroNota(""); setSaving(false);
         setTimeout(() => setMsg(""), 3000);
       };
       return (
@@ -432,7 +441,12 @@
               {msg && <div className={"msg " + (msg.includes("sucesso") ? "msg-ok" : "msg-err")}>{msg}</div>}
               <div className="fg"><label className="lbl">Matéria Prima</label><select className="sel" value={produto} onChange={e => { setProduto(e.target.value); setCor(""); }}><option value="">Selecione</option>{produtosUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
               <div className="fg"><label className="lbl">Cor</label><select className="sel" value={cor} onChange={e => setCor(e.target.value)}><option value="">Selecione</option>{cores.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
-              <div className="row"><div className="fg"><label className="lbl">Quantidade</label><input type="number" className="inp" value={quantidade} onChange={e => setQuantidade(e.target.value)} placeholder="0"/></div><div className="fg"><label className="lbl">Nº Nota (Lote)</label><input className="inp" value={numeroNota} onChange={e => setNumeroNota(e.target.value)} placeholder="Nº nota"/></div></div>
+              <div className="row">
+                <div className="fg"><label className="lbl">Qtd Rolos</label><input type="number" className="inp" value={qtdRolos} onChange={e => setQtdRolos(e.target.value)} placeholder="0"/></div>
+                <div className="fg"><label className="lbl">Metros/Rolo</label><input type="number" step="0.01" className="inp" value={metrosPorRolo} onChange={e => setMetrosPorRolo(e.target.value)} placeholder="0"/></div>
+              </div>
+              {metrosTotais > 0 && <div className="msg msg-ok" style={{marginBottom:16}}>Total: <strong>{metrosTotais.toFixed(2)} metros</strong></div>}
+              <div className="fg"><label className="lbl">Nº Nota (Lote)</label><input className="inp" value={numeroNota} onChange={e => setNumeroNota(e.target.value)} placeholder="Nº nota"/></div>
               <button className="btn btn-s" onClick={salvar} disabled={saving}><I.Save/> {saving ? "Salvando..." : "Salvar Entrada"}</button>
             </div>
             <div style={{fontSize:15,fontWeight:600,marginBottom:12}}>Últimas Entradas</div>
@@ -442,7 +456,8 @@
                 <div className="dcard-row"><span className="dcard-label">Data</span><span className="dcard-value">{a.data}</span></div>
                 <div className="dcard-row"><span className="dcard-label">Matéria Prima</span><span className="dcard-value">{a.produto}</span></div>
                 <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{a.cor}</span></div>
-                <div className="dcard-row"><span className="dcard-label">Quantidade</span><span className="dcard-value" style={{fontWeight:700}}>{a.quantidade}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Rolos</span><span className="dcard-value">{a.quantidade_rolos || a.quantidade}</span></div>
+                <div className="dcard-row"><span className="dcard-label">Metros Total</span><span className="dcard-value" style={{fontWeight:700}}>{(a.metros_totais || 0).toFixed(2)}m</span></div>
                 <div className="dcard-row"><span className="dcard-label">Nota/Lote</span><span className={bc("b")}>{a.numero_nota}</span></div>
               </div>
             ))}
@@ -454,21 +469,78 @@
     // ============================================================
     // PRODUÇÃO
     // ============================================================
-    function ProducaoScreen({ user, selectedWorker, setSelectedWorker, colaboradores, produtos, fases, producao, reload, onBack, onLogout }) {
+    function ProducaoScreen({ user, selectedWorker, setSelectedWorker, colaboradores, produtos, fases, producao, produtoMP, estoqueFase, almoxarifado, movimentacaoMP, reload, onBack, onLogout }) {
       const [produto, setProduto] = useState(""); const [cor, setCor] = useState(""); const [fase, setFase] = useState(""); const [quantidade, setQuantidade] = useState("");
       const [alterarData, setAlterarData] = useState(false); const [data, setData] = useState(today()); const [msg, setMsg] = useState(""); const [saving, setSaving] = useState(false);
       const isAdmin = user.tipo === "administrador";
       const fasesDisp = produto ? fases.filter(f => f.produto === produto).sort((a, b) => a.sequencia - b.sequencia) : [];
       const cores = produto ? [...new Set(produtos.filter(p => p.produto === produto).map(p => p.cor))] : [];
       const prodUnicos = [...new Set(produtos.map(p => p.produto))];
+
+      // Get selected fase info
+      const faseInfo = fasesDisp.find(f => f.fase === fase);
+      const isFirstFase = faseInfo && faseInfo.sequencia === Math.min(...fasesDisp.map(f => f.sequencia));
+      const prevFase = faseInfo ? fasesDisp.find(f => f.sequencia === faseInfo.sequencia - 1) : null;
+
+      // Check stock of previous phase
+      const prevFaseStock = prevFase && cor ? (estoqueFase.find(e => e.produto === produto && e.cor === cor && e.fase === prevFase.fase)?.quantidade || 0) : 999999;
+
+      // Check MP stock (meters) for first phase
+      const mpLinks = produto ? produtoMP.filter(pm => pm.produto === produto) : [];
+      const totalMetrosEntrada = (mp) => almoxarifado.filter(a => a.produto === mp.materia_prima && (!mp.cor_materia_prima || a.cor === mp.cor_materia_prima)).reduce((s, a) => s + (a.metros_totais || 0), 0);
+      const totalMetrosUsados = (mp) => (movimentacaoMP || []).filter(m => m.materia_prima === mp.materia_prima && (!mp.cor_materia_prima || m.cor === mp.cor_materia_prima)).reduce((s, m) => s + m.metros_utilizados, 0);
+
       const salvar = async () => {
         if (!produto || !cor || !fase || !quantidade) { setMsg("Preencha todos os campos"); return; }
+        const qtd = parseInt(quantidade);
+
+        // Validate stock for non-first phases
+        if (!isFirstFase && prevFase) {
+          const pecasNecessarias = (faseInfo.pecas_por_unidade || 1) * qtd;
+          if (pecasNecessarias > prevFaseStock) {
+            setMsg("Estoque insuficiente na fase anterior! Disponível: " + prevFaseStock + " peças");
+            return;
+          }
+        }
+
+        // For first phase, validate MP stock and do debit
+        if (isFirstFase && mpLinks.length > 0) {
+          for (const mp of mpLinks) {
+            const metrosDisp = totalMetrosEntrada(mp) - totalMetrosUsados(mp);
+            const metrosNecessarios = (mp.medida_corte_cm / 100) * qtd;
+            if (metrosNecessarios > metrosDisp) {
+              setMsg("Estoque insuficiente de " + mp.materia_prima + "! Disponível: " + metrosDisp.toFixed(2) + "m, Necessário: " + metrosNecessarios.toFixed(2) + "m");
+              return;
+            }
+          }
+        }
+
         setSaving(true);
-        await db.addProducao({ colaborador: selectedWorker?.nome || user.nome, produto, cor, fase, quantidade: parseInt(quantidade), data: alterarData ? data : today() });
+        // Save production record
+        await db.addProducao({ colaborador: selectedWorker?.nome || user.nome, produto, cor, fase, quantidade: qtd, data: alterarData ? data : today() });
+
+        // If first phase: debit MP meters
+        if (isFirstFase && mpLinks.length > 0) {
+          for (const mp of mpLinks) {
+            const metrosUsados = (mp.medida_corte_cm / 100) * qtd;
+            await db.addMovimentacaoMP({ materia_prima: mp.materia_prima, cor: mp.cor_materia_prima || '', produto, metros_utilizados: metrosUsados, unidades_cortadas: qtd, colaborador: selectedWorker?.nome || user.nome, data: alterarData ? data : today() });
+          }
+        }
+
+        // If not first phase: debit stock from previous phase
+        if (!isFirstFase && prevFase) {
+          const pecasConsumidas = (faseInfo.pecas_por_unidade || 1) * qtd;
+          await db.debitEstoqueFase(produto, cor, prevFase.fase, pecasConsumidas);
+        }
+
+        // Add stock to current phase
+        await db.upsertEstoqueFase({ produto, cor, fase, sequencia: faseInfo.sequencia, quantidade: qtd });
+
         await reload();
         setMsg("Produção registrada com sucesso!"); setProduto(""); setCor(""); setFase(""); setQuantidade(""); setAlterarData(false); setData(today()); setSaving(false);
         setTimeout(() => setMsg(""), 3000);
       };
+
       return (
         <div>
           <div className="topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="btn btn-o btn-icon" onClick={onBack}><I.Back/></button><div><div style={{fontSize:16,fontWeight:700}}>Produção</div><div style={{fontSize:12,color:"#94a3b8"}}>Registrar produção</div></div></div><button className="btn btn-o btn-icon" onClick={onLogout}><I.Logout/></button></div>
@@ -481,6 +553,25 @@
                 <div className="fg"><label className="lbl">Cor</label><select className="sel" value={cor} onChange={e => setCor(e.target.value)}><option value="">Selecione</option>{cores.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
                 <div className="fg"><label className="lbl">Fase</label><select className="sel" value={fase} onChange={e => setFase(e.target.value)}><option value="">Selecione</option>{fasesDisp.map(f => <option key={f.id} value={f.fase}>{f.sequencia}. {f.fase}</option>)}</select></div>
               </div>
+
+              {/* Stock info */}
+              {fase && !isFirstFase && prevFase && cor && (
+                <div className="msg" style={{background:"rgba(59,130,246,.12)",color:"#3b82f6",marginBottom:16}}>
+                  Estoque fase anterior ({prevFase.fase}): <strong>{prevFaseStock} peças</strong>
+                  {faseInfo.pecas_por_unidade > 1 && <span> | Consome {faseInfo.pecas_por_unidade} peças/unidade</span>}
+                </div>
+              )}
+              {fase && isFirstFase && mpLinks.length > 0 && (
+                <div style={{marginBottom:16}}>
+                  {mpLinks.map((mp,i) => {
+                    const disp = totalMetrosEntrada(mp) - totalMetrosUsados(mp);
+                    return <div key={i} className="msg" style={{background:"rgba(16,185,129,.12)",color:"#10b981",marginBottom:6}}>
+                      {mp.materia_prima}: <strong>{disp.toFixed(2)}m disponíveis</strong> | Corte: {mp.medida_corte_cm}cm/peça
+                    </div>;
+                  })}
+                </div>
+              )}
+
               <div className="fg"><label className="lbl">Quantidade</label><input type="number" className="inp" value={quantidade} onChange={e => setQuantidade(e.target.value)} placeholder="0"/></div>
               <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
                 <label style={{display:"flex",alignItems:"center",gap:8,cursor:"pointer",fontSize:14,color:"#94a3b8"}}><input type="checkbox" checked={alterarData} onChange={e => { setAlterarData(e.target.checked); setData(today()); }} style={{accentColor:"#3b82f6",width:20,height:20}}/>Alterar Data</label>
@@ -608,13 +699,13 @@
     // CRUD FASES
     // ============================================================
     function CrudFases({ data, reload, produtos }) {
-      const [modal, setModal] = useState(null); const [form, setForm] = useState({ produto:"", fase:"", sequencia:"" }); const [filtro, setFiltro] = useState(""); const [saving, setSaving] = useState(false);
+      const [modal, setModal] = useState(null); const [form, setForm] = useState({ produto:"", fase:"", sequencia:"", pecas_por_unidade:"1" }); const [filtro, setFiltro] = useState(""); const [saving, setSaving] = useState(false);
       const prodUnicos = [...new Set(produtos.map(p => p.produto))];
       const filtered = filtro ? data.filter(f => f.produto === filtro) : data;
       const sorted = [...filtered].sort((a, b) => a.produto.localeCompare(b.produto) || a.sequencia - b.sequencia);
-      const openNew = () => { setForm({ produto: filtro || "", fase:"", sequencia:"" }); setModal("new"); };
-      const openEdit = (f) => { setForm({ id:f.id, produto:f.produto, fase:f.fase, sequencia:f.sequencia }); setModal("edit"); };
-      const handleSave = async () => { if (!form.produto || !form.fase || !form.sequencia) return; setSaving(true); const entry = { ...form, sequencia: parseInt(form.sequencia) }; if (modal === "new") await db.addFase(entry); else await db.updateFase(form.id, entry); await reload(); setSaving(false); setModal(null); };
+      const openNew = () => { setForm({ produto: filtro || "", fase:"", sequencia:"", pecas_por_unidade:"1" }); setModal("new"); };
+      const openEdit = (f) => { setForm({ id:f.id, produto:f.produto, fase:f.fase, sequencia:f.sequencia, pecas_por_unidade: f.pecas_por_unidade || 1 }); setModal("edit"); };
+      const handleSave = async () => { if (!form.produto || !form.fase || !form.sequencia) return; setSaving(true); const entry = { ...form, sequencia: parseInt(form.sequencia), pecas_por_unidade: parseInt(form.pecas_por_unidade) || 1 }; if (modal === "new") await db.addFase(entry); else await db.updateFase(form.id, entry); await reload(); setSaving(false); setModal(null); };
       const handleDelete = async (id) => { await db.deleteFase(id); await reload(); };
       return (
         <div>
@@ -628,6 +719,7 @@
               <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{f.produto}</span></div>
               <div className="dcard-row"><span className="dcard-label">Sequência</span><span className={bc("b")}>{f.sequencia}</span></div>
               <div className="dcard-row"><span className="dcard-label">Fase</span><span className="dcard-value">{f.fase}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Peças/Unidade</span><span className="dcard-value">{f.pecas_por_unidade || 1}</span></div>
               <div className="dcard-actions"><button className="btn btn-e btn-sm" style={{flex:1}} onClick={() => openEdit(f)}><I.Edit s={16}/> Editar</button><button className="btn btn-d btn-sm" style={{flex:1}} onClick={() => handleDelete(f.id)}><I.Trash s={16}/> Excluir</button></div>
             </div>
           ))}
@@ -635,6 +727,7 @@
             <div className="fg"><label className="lbl">Produto</label><select className="sel" value={form.produto} onChange={e => setForm({...form, produto:e.target.value})}><option value="">Selecione</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
             <div className="fg"><label className="lbl">Fase</label><input className="inp" value={form.fase} onChange={e => setForm({...form, fase:e.target.value})}/></div>
             <div className="fg"><label className="lbl">Sequência</label><input type="number" className="inp" value={form.sequencia} onChange={e => setForm({...form, sequencia:e.target.value})} placeholder="1"/></div>
+            <div className="fg"><label className="lbl">Peças consumidas por unidade</label><input type="number" className="inp" value={form.pecas_por_unidade} onChange={e => setForm({...form, pecas_por_unidade:e.target.value})} placeholder="1"/></div>
             <div className="row" style={{marginTop:20}}><button className="btn btn-o" onClick={() => setModal(null)}>Cancelar</button><button className="btn btn-p" disabled={saving} onClick={handleSave}><I.Save s={18}/> {saving ? "..." : "Salvar"}</button></div>
           </Modal>}
         </div>
@@ -644,75 +737,378 @@
     // ============================================================
     // RELATÓRIOS
     // ============================================================
-    function RelProducaoEtapa({ producao, produtos, fases }) {
-      const [filtro, setFiltro] = useState("");
+    function RelProducaoEtapa({ producao, produtos, fases, colaboradores }) {
+      const [filtroProd, setFiltroProd] = useState("");
+      const [filtroColab, setFiltroColab] = useState("");
+      const [filtroFase, setFiltroFase] = useState("");
+      const [dataInicio, setDataInicio] = useState("");
+      const [dataFim, setDataFim] = useState("");
+      const [viewMode, setViewMode] = useState("resumo"); // resumo | detalhes
+
       const prodUnicos = [...new Set(produtos.map(p => p.produto))];
-      const dados = {};
-      producao.forEach(p => { if (filtro && p.produto !== filtro) return; const key = p.produto+"|||"+p.fase; if (!dados[key]) dados[key] = { produto:p.produto, fase:p.fase, quantidade:0 }; dados[key].quantidade += p.quantidade; });
-      const rows = Object.values(dados).sort((a,b) => { if (a.produto !== b.produto) return a.produto.localeCompare(b.produto); const fa = fases.find(f => f.produto === a.produto && f.fase === a.fase); const fb = fases.find(f => f.produto === b.produto && f.fase === b.fase); return (fa?.sequencia||0) - (fb?.sequencia||0); });
-      const totalProd = rows.reduce((s,r) => s + r.quantidade, 0);
-      const maxQtd = Math.max(...rows.map(x => x.quantidade), 1);
+      const colabUnicos = [...new Set(producao.map(p => p.colaborador))];
+      const fasesDisponiveis = filtroProd
+        ? [...new Set(fases.filter(f => f.produto === filtroProd).sort((a,b) => a.sequencia - b.sequencia).map(f => f.fase))]
+        : [...new Set(fases.map(f => f.fase))];
+
+      // Apply all filters
+      const filtered = producao.filter(p => {
+        if (filtroProd && p.produto !== filtroProd) return false;
+        if (filtroColab && p.colaborador !== filtroColab) return false;
+        if (filtroFase && p.fase !== filtroFase) return false;
+        if (dataInicio && p.data < dataInicio) return false;
+        if (dataFim && p.data > dataFim) return false;
+        return true;
+      });
+
+      // Stats
+      const totalQtd = filtered.reduce((s, p) => s + p.quantidade, 0);
+      const totalColabs = new Set(filtered.map(p => p.colaborador)).size;
+      const totalProdutos = new Set(filtered.map(p => p.produto)).size;
+      const totalFases = new Set(filtered.map(p => p.fase)).size;
+
+      // Chart data - group by product
+      const chartByProd = {};
+      filtered.forEach(p => {
+        if (!chartByProd[p.produto]) chartByProd[p.produto] = 0;
+        chartByProd[p.produto] += p.quantidade;
+      });
+      const chartProdRows = Object.entries(chartByProd).sort((a,b) => b[1] - a[1]);
+      const maxChartVal = Math.max(...chartProdRows.map(r => r[1]), 1);
+
+      // Chart data - group by fase
+      const chartByFase = {};
+      filtered.forEach(p => {
+        if (!chartByFase[p.fase]) chartByFase[p.fase] = 0;
+        chartByFase[p.fase] += p.quantidade;
+      });
+      const chartFaseRows = Object.entries(chartByFase).sort((a,b) => b[1] - a[1]);
+      const maxFaseVal = Math.max(...chartFaseRows.map(r => r[1]), 1);
+
+      // Chart data - group by colaborador
+      const chartByColab = {};
+      filtered.forEach(p => {
+        if (!chartByColab[p.colaborador]) chartByColab[p.colaborador] = 0;
+        chartByColab[p.colaborador] += p.quantidade;
+      });
+      const chartColabRows = Object.entries(chartByColab).sort((a,b) => b[1] - a[1]);
+      const maxColabVal = Math.max(...chartColabRows.map(r => r[1]), 1);
+
+      // Detailed list sorted by date desc
+      const detalhes = [...filtered].sort((a,b) => b.data > a.data ? 1 : b.data < a.data ? -1 : 0);
+
+      const limparFiltros = () => {
+        setFiltroProd(""); setFiltroColab(""); setFiltroFase("");
+        setDataInicio(""); setDataFim("");
+      };
+
+      const barColors = ["#3b82f6","#10b981","#f59e0b","#ef4444","#8b5cf6","#ec4899","#06b6d4","#f97316"];
+
       return (
         <div>
-          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Produção por Etapa</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Quantidade produzida em cada fase</div>
-          <div className="stats"><div className="stat"><div className="stat-v">{rows.length}</div><div className="stat-l">Etapas ativas</div></div><div className="stat"><div className="stat-v" style={{color:"#3b82f6"}}>{totalProd}</div><div className="stat-l">Total produzido</div></div></div>
-          <div className="fg"><select className="sel" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="">Todos os produtos</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
-          {rows.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum dado</div>}
-          {rows.map((r,i) => { const pct = (r.quantidade/maxQtd)*100; return (
-            <div className="dcard" key={i}>
-              <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{r.produto}</span></div>
-              <div className="dcard-row"><span className="dcard-label">Fase</span><span className={bc("g")}>{r.fase}</span></div>
-              <div className="dcard-row"><span className="dcard-label">Quantidade</span><span className="dcard-value" style={{fontWeight:700,fontSize:18}}>{r.quantidade}</span></div>
-              <div style={{marginTop:8}}><div className="prog-bg"><div className="prog-fill" style={{width:pct+"%"}}/></div></div>
+          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Dashboard de Produção</div>
+          <div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Visão completa da produção por produto, colaborador, fase e período</div>
+
+          {/* FILTERS */}
+          <div className="card">
+            <div style={{fontSize:14,fontWeight:600,marginBottom:14,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".5px"}}>Filtros</div>
+            <div className="row">
+              <div className="fg"><label className="lbl">Produto</label><select className="sel" value={filtroProd} onChange={e => { setFiltroProd(e.target.value); setFiltroFase(""); }}><option value="">Todos</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+              <div className="fg"><label className="lbl">Colaborador</label><select className="sel" value={filtroColab} onChange={e => setFiltroColab(e.target.value)}><option value="">Todos</option>{colabUnicos.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
             </div>
-          ); })}
+            <div className="fg"><label className="lbl">Fase</label><select className="sel" value={filtroFase} onChange={e => setFiltroFase(e.target.value)}><option value="">Todas</option>{fasesDisponiveis.map(f => <option key={f} value={f}>{f}</option>)}</select></div>
+            <div className="row">
+              <div className="fg"><label className="lbl">Data Início</label><input type="date" className="inp" value={dataInicio} onChange={e => setDataInicio(e.target.value)}/></div>
+              <div className="fg"><label className="lbl">Data Fim</label><input type="date" className="inp" value={dataFim} onChange={e => setDataFim(e.target.value)}/></div>
+            </div>
+            {(filtroProd || filtroColab || filtroFase || dataInicio || dataFim) && (
+              <button className="btn btn-o btn-sm" style={{width:"100%",marginTop:4}} onClick={limparFiltros}>Limpar Filtros</button>
+            )}
+          </div>
+
+          {/* STATS CARDS */}
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:16}}>
+            <div className="stat"><div className="stat-v" style={{color:"#3b82f6"}}>{totalQtd}</div><div className="stat-l">Total Produzido</div></div>
+            <div className="stat"><div className="stat-v" style={{color:"#10b981"}}>{totalColabs}</div><div className="stat-l">Colaboradores</div></div>
+            <div className="stat"><div className="stat-v" style={{color:"#f59e0b"}}>{totalProdutos}</div><div className="stat-l">Produtos</div></div>
+            <div className="stat"><div className="stat-v" style={{color:"#8b5cf6"}}>{totalFases}</div><div className="stat-l">Fases</div></div>
+          </div>
+
+          {/* CHART - BY PRODUCT */}
+          {chartProdRows.length > 0 && (
+            <div className="card">
+              <div style={{fontSize:14,fontWeight:600,marginBottom:16,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".5px"}}>Produção por Produto</div>
+              {chartProdRows.map((r, i) => (
+                <div key={i} style={{marginBottom:14}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                    <span style={{fontSize:13,fontWeight:500}}>{r[0]}</span>
+                    <span style={{fontSize:13,fontWeight:700}}>{r[1]}</span>
+                  </div>
+                  <div className="prog-bg"><div style={{height:"100%",borderRadius:4,transition:"width .3s",width:(r[1]/maxChartVal*100)+"%",background:barColors[i % barColors.length]}}/></div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* CHART - BY COLABORADOR */}
+          {chartColabRows.length > 0 && (
+            <div className="card">
+              <div style={{fontSize:14,fontWeight:600,marginBottom:16,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".5px"}}>Produção por Colaborador</div>
+              {chartColabRows.map((r, i) => (
+                <div key={i} style={{marginBottom:14}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                    <span style={{fontSize:13,fontWeight:500}}>{r[0]}</span>
+                    <span style={{fontSize:13,fontWeight:700}}>{r[1]}</span>
+                  </div>
+                  <div className="prog-bg"><div style={{height:"100%",borderRadius:4,transition:"width .3s",width:(r[1]/maxColabVal*100)+"%",background:barColors[(i+2) % barColors.length]}}/></div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* CHART - BY FASE */}
+          {chartFaseRows.length > 0 && (
+            <div className="card">
+              <div style={{fontSize:14,fontWeight:600,marginBottom:16,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".5px"}}>Produção por Fase</div>
+              {chartFaseRows.map((r, i) => (
+                <div key={i} style={{marginBottom:14}}>
+                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                    <span style={{fontSize:13,fontWeight:500}}>{r[0]}</span>
+                    <span style={{fontSize:13,fontWeight:700}}>{r[1]}</span>
+                  </div>
+                  <div className="prog-bg"><div style={{height:"100%",borderRadius:4,transition:"width .3s",width:(r[1]/maxFaseVal*100)+"%",background:barColors[(i+4) % barColors.length]}}/></div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* VIEW TOGGLE */}
+          <div style={{display:"flex",gap:8,marginBottom:16}}>
+            <button className={"btn btn-sm " + (viewMode === "resumo" ? "btn-p" : "btn-o")} onClick={() => setViewMode("resumo")}>Resumo</button>
+            <button className={"btn btn-sm " + (viewMode === "detalhes" ? "btn-p" : "btn-o")} onClick={() => setViewMode("detalhes")}>Lista Detalhada ({filtered.length})</button>
+          </div>
+
+          {/* RESUMO VIEW - grouped by produto+fase */}
+          {viewMode === "resumo" && (
+            <div>
+              {(() => {
+                const resumo = {};
+                filtered.forEach(p => {
+                  const key = p.produto+"|||"+p.fase;
+                  if (!resumo[key]) resumo[key] = { produto:p.produto, fase:p.fase, quantidade:0, colabs: new Set() };
+                  resumo[key].quantidade += p.quantidade;
+                  resumo[key].colabs.add(p.colaborador);
+                });
+                const resumoRows = Object.values(resumo).sort((a,b) => {
+                  if (a.produto !== b.produto) return a.produto.localeCompare(b.produto);
+                  const fa = fases.find(f => f.produto === a.produto && f.fase === a.fase);
+                  const fb = fases.find(f => f.produto === b.produto && f.fase === b.fase);
+                  return (fa?.sequencia||0) - (fb?.sequencia||0);
+                });
+                const maxR = Math.max(...resumoRows.map(r => r.quantidade), 1);
+                if (resumoRows.length === 0) return <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum dado com os filtros selecionados</div>;
+                return resumoRows.map((r,i) => (
+                  <div className="dcard" key={i}>
+                    <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{r.produto}</span></div>
+                    <div className="dcard-row"><span className="dcard-label">Fase</span><span className={bc("g")}>{r.fase}</span></div>
+                    <div className="dcard-row"><span className="dcard-label">Quantidade</span><span className="dcard-value" style={{fontWeight:700,fontSize:18}}>{r.quantidade}</span></div>
+                    <div className="dcard-row"><span className="dcard-label">Colaboradores</span><span className="dcard-value" style={{fontSize:12}}>{[...r.colabs].join(", ")}</span></div>
+                    <div style={{marginTop:8}}><div className="prog-bg"><div className="prog-fill" style={{width:(r.quantidade/maxR*100)+"%"}}/></div></div>
+                  </div>
+                ));
+              })()}
+            </div>
+          )}
+
+          {/* DETAILED VIEW - individual records */}
+          {viewMode === "detalhes" && (
+            <div>
+              {detalhes.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum registro com os filtros selecionados</div>}
+              {detalhes.map((p, i) => (
+                <div className="dcard" key={p.id || i}>
+                  <div className="dcard-row"><span className="dcard-label">Data</span><span className={bc("b")}>{p.data}</span></div>
+                  <div className="dcard-row"><span className="dcard-label">Colaborador</span><span className="dcard-value">{p.colaborador}</span></div>
+                  <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{p.produto}</span></div>
+                  <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{p.cor}</span></div>
+                  <div className="dcard-row"><span className="dcard-label">Fase</span><span className={bc("g")}>{p.fase}</span></div>
+                  <div className="dcard-row"><span className="dcard-label">Quantidade</span><span className="dcard-value" style={{fontWeight:700,fontSize:16}}>{p.quantidade}</span></div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       );
     }
 
-    function RelEstoque({ almoxarifado }) {
-      const estoque = {};
-      almoxarifado.forEach(a => { const key = a.produto+"|||"+a.cor; if (!estoque[key]) estoque[key] = { produto:a.produto, cor:a.cor, entrada:0, notas:[] }; estoque[key].entrada += a.quantidade; if (!estoque[key].notas.includes(a.numero_nota)) estoque[key].notas.push(a.numero_nota); });
-      const rows = Object.values(estoque);
-      const totalEntrada = rows.reduce((s,r) => s + r.entrada, 0);
+    // ============================================================
+    // CRUD PRODUTO x MATÉRIA PRIMA
+    // ============================================================
+    function CrudProdutoMP({ data, reload, produtos, materiasPrimas }) {
+      const [modal, setModal] = useState(null); const [form, setForm] = useState({ produto:"", materia_prima:"", cor_materia_prima:"", medida_corte_cm:"" }); const [saving, setSaving] = useState(false);
+      const prodUnicos = [...new Set(produtos.map(p => p.produto))];
+      const mpUnicos = [...new Set(materiasPrimas.map(m => m.produto))];
+      const coresMP = form.materia_prima ? [...new Set(materiasPrimas.filter(m => m.produto === form.materia_prima).map(m => m.cor))] : [];
+      const openNew = () => { setForm({ produto:"", materia_prima:"", cor_materia_prima:"", medida_corte_cm:"" }); setModal("new"); };
+      const openEdit = (pm) => { setForm({ ...pm }); setModal("edit"); };
+      const handleSave = async () => { if (!form.produto || !form.materia_prima || !form.medida_corte_cm) return; setSaving(true); if (modal === "new") await db.addProdutoMateriaPrima(form); else await db.updateProdutoMateriaPrima(form.id, form); await reload(); setSaving(false); setModal(null); };
+      const handleDelete = async (id) => { await db.deleteProdutoMateriaPrima(id); await reload(); };
+      const [filtro, setFiltro] = useState("");
+      const filtered = filtro ? data.filter(d => d.produto === filtro) : data;
       return (
         <div>
-          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Estoque de Matéria Prima</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Controle de entradas</div>
-          <div className="stats"><div className="stat"><div className="stat-v">{rows.length}</div><div className="stat-l">Itens</div></div><div className="stat"><div className="stat-v" style={{color:"#10b981"}}>{totalEntrada}</div><div className="stat-l">Total entradas</div></div></div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:12}}>
+            <div><div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Produto x Matéria Prima</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:4}}>Vínculo de matérias primas com medida de corte</div></div>
+            <button className="btn btn-p btn-sm" onClick={openNew}><I.Plus/> Novo</button>
+          </div>
+          <div className="fg"><select className="sel" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="">Todos os produtos</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+          {filtered.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum vínculo cadastrado</div>}
+          {filtered.map(pm => (
+            <div className="dcard" key={pm.id}>
+              <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{pm.produto}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Matéria Prima</span><span className="dcard-value">{pm.materia_prima}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{pm.cor_materia_prima || '-'}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Medida Corte</span><span className={bc("y")}>{pm.medida_corte_cm} cm</span></div>
+              <div className="dcard-actions"><button className="btn btn-e btn-sm" style={{flex:1}} onClick={() => openEdit(pm)}><I.Edit s={16}/> Editar</button><button className="btn btn-d btn-sm" style={{flex:1}} onClick={() => handleDelete(pm.id)}><I.Trash s={16}/> Excluir</button></div>
+            </div>
+          ))}
+          {modal && <Modal title={modal === "new" ? "Novo Vínculo" : "Editar Vínculo"} onClose={() => setModal(null)}>
+            <div className="fg"><label className="lbl">Produto</label><select className="sel" value={form.produto} onChange={e => setForm({...form, produto:e.target.value})}><option value="">Selecione</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+            <div className="fg"><label className="lbl">Matéria Prima</label><select className="sel" value={form.materia_prima} onChange={e => setForm({...form, materia_prima:e.target.value, cor_materia_prima:""})}><option value="">Selecione</option>{mpUnicos.map(m => <option key={m} value={m}>{m}</option>)}</select></div>
+            <div className="fg"><label className="lbl">Cor Mat. Prima</label><select className="sel" value={form.cor_materia_prima} onChange={e => setForm({...form, cor_materia_prima:e.target.value})}><option value="">Todas</option>{coresMP.map(c => <option key={c} value={c}>{c}</option>)}</select></div>
+            <div className="fg"><label className="lbl">Medida de Corte (cm)</label><input type="number" step="0.01" className="inp" value={form.medida_corte_cm} onChange={e => setForm({...form, medida_corte_cm:e.target.value})} placeholder="Ex: 68"/></div>
+            <div className="row" style={{marginTop:20}}><button className="btn btn-o" onClick={() => setModal(null)}>Cancelar</button><button className="btn btn-p" disabled={saving} onClick={handleSave}><I.Save s={18}/> {saving ? "..." : "Salvar"}</button></div>
+          </Modal>}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // RELATÓRIO: ESTOQUE MATÉRIA PRIMA (com metros)
+    // ============================================================
+    function RelEstoque({ almoxarifado, movimentacaoMP }) {
+      const estoque = {};
+      almoxarifado.forEach(a => {
+        const key = a.produto+"|||"+a.cor;
+        if (!estoque[key]) estoque[key] = { produto:a.produto, cor:a.cor, metrosEntrada:0, rolos:0, notas:[] };
+        estoque[key].metrosEntrada += (a.metros_totais || 0);
+        estoque[key].rolos += (a.quantidade_rolos || a.quantidade || 0);
+        if (a.numero_nota && !estoque[key].notas.includes(a.numero_nota)) estoque[key].notas.push(a.numero_nota);
+      });
+      // Subtract used meters
+      (movimentacaoMP || []).forEach(m => {
+        const key = m.materia_prima+"|||"+m.cor;
+        if (estoque[key]) estoque[key].metrosUsados = (estoque[key].metrosUsados || 0) + m.metros_utilizados;
+      });
+      const rows = Object.values(estoque).map(r => ({ ...r, metrosUsados: r.metrosUsados || 0, metrosDisp: r.metrosEntrada - (r.metrosUsados || 0) }));
+      const totalEntrada = rows.reduce((s,r) => s + r.metrosEntrada, 0);
+      const totalDisp = rows.reduce((s,r) => s + r.metrosDisp, 0);
+      return (
+        <div>
+          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Estoque de Matéria Prima</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Controle em metros</div>
+          <div className="stats">
+            <div className="stat"><div className="stat-v">{rows.length}</div><div className="stat-l">Itens</div></div>
+            <div className="stat"><div className="stat-v" style={{color:"#10b981"}}>{totalDisp.toFixed(1)}m</div><div className="stat-l">Metros disponíveis</div></div>
+          </div>
           {rows.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhuma matéria prima em estoque</div>}
           {rows.map((r,i) => (
             <div className="dcard" key={i}>
               <div className="dcard-row"><span className="dcard-label">Matéria Prima</span><span className="dcard-value">{r.produto}</span></div>
               <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{r.cor}</span></div>
-              <div className="dcard-row"><span className="dcard-label">Qtd Entrada</span><span className="dcard-value" style={{fontWeight:700,fontSize:18}}>{r.entrada}</span></div>
-              <div style={{marginTop:8,display:"flex",gap:6,flexWrap:"wrap"}}>{r.notas.map(n => <span key={n} className={bc("b")}>{n}</span>)}</div>
+              <div className="dcard-row"><span className="dcard-label">Rolos</span><span className="dcard-value">{r.rolos}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Metros Entrada</span><span className="dcard-value">{r.metrosEntrada.toFixed(2)}m</span></div>
+              <div className="dcard-row"><span className="dcard-label">Metros Usados</span><span className="dcard-value" style={{color:"#ef4444"}}>{r.metrosUsados.toFixed(2)}m</span></div>
+              <div className="dcard-row"><span className="dcard-label">Metros Disponíveis</span><span className="dcard-value" style={{fontWeight:700,fontSize:18,color: r.metrosDisp > 0 ? "#10b981" : "#ef4444"}}>{r.metrosDisp.toFixed(2)}m</span></div>
+              <div style={{marginTop:8}}><div className="prog-bg"><div style={{height:"100%",borderRadius:4,width:Math.min((r.metrosDisp/Math.max(r.metrosEntrada,1))*100,100)+"%",background: r.metrosDisp > 0 ? "#10b981" : "#ef4444"}}/></div></div>
+              {r.notas.length > 0 && <div style={{marginTop:8,display:"flex",gap:6,flexWrap:"wrap"}}>{r.notas.map(n => <span key={n} className={bc("b")}>{n}</span>)}</div>}
             </div>
           ))}
         </div>
       );
     }
 
-    function RelEmbalagem({ producao, produtos, fases }) {
+    // ============================================================
+    // RELATÓRIO: ESTOQUE POR FASE
+    // ============================================================
+    function RelEstoqueFase({ estoqueFase, produtos, fases }) {
+      const [filtro, setFiltro] = useState("");
+      const prodUnicos = [...new Set(produtos.map(p => p.produto))];
+      const filtered = filtro ? estoqueFase.filter(e => e.produto === filtro) : estoqueFase;
+      const sorted = [...filtered].sort((a,b) => a.produto.localeCompare(b.produto) || (a.sequencia||0) - (b.sequencia||0));
+      return (
+        <div>
+          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Estoque por Fase</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Peças disponíveis em cada etapa</div>
+          <div className="fg"><select className="sel" value={filtro} onChange={e => setFiltro(e.target.value)}><option value="">Todos os produtos</option>{prodUnicos.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+          {sorted.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum estoque registrado</div>}
+          {sorted.map((e,i) => (
+            <div className="dcard" key={i}>
+              <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{e.produto}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{e.cor}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Fase</span><span className={bc("g")}>{e.fase}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Estoque</span><span className="dcard-value" style={{fontWeight:700,fontSize:18,color: e.quantidade > 0 ? "#10b981" : "#ef4444"}}>{e.quantidade} peças</span></div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // ============================================================
+    // RELATÓRIO: VALORES EMBALAGEM (com pagamento por colaborador)
+    // ============================================================
+    function RelEmbalagem({ producao, produtos, fases, colaboradores, pagamentosEmb, reload }) {
+      const [saving, setSaving] = useState(null);
       const lastPhase = {};
       fases.forEach(f => { if (!lastPhase[f.produto] || f.sequencia > lastPhase[f.produto].sequencia) lastPhase[f.produto] = f; });
       const embalagem = {};
-      producao.forEach(p => { const last = lastPhase[p.produto]; if (!last || p.fase !== last.fase) return; const key = p.produto+"|||"+p.cor; if (!embalagem[key]) embalagem[key] = { produto:p.produto, cor:p.cor, quantidade:0 }; embalagem[key].quantidade += p.quantidade; });
-      const rows = Object.values(embalagem).map(r => { const prod = produtos.find(p => p.produto === r.produto && p.cor === r.cor) || produtos.find(p => p.produto === r.produto); const tipo = prod?.tipo || "Unidade"; const valor = prod?.valor_servico_embalagem || 0; const qtdFinal = tipo === "Par" ? Math.floor(r.quantidade/2) : r.quantidade; const total = qtdFinal * valor; return { ...r, tipo, valor, qtdFinal, total }; });
+      producao.forEach(p => { const last = lastPhase[p.produto]; if (!last || p.fase !== last.fase) return; const key = p.colaborador+"|||"+p.produto+"|||"+p.cor; if (!embalagem[key]) embalagem[key] = { colaborador:p.colaborador, produto:p.produto, cor:p.cor, quantidade:0 }; embalagem[key].quantidade += p.quantidade; });
+      const rows = Object.values(embalagem).map(r => {
+        const prod = produtos.find(p => p.produto === r.produto && p.cor === r.cor) || produtos.find(p => p.produto === r.produto);
+        const tipo = prod?.tipo || "Unidade"; const valor = prod?.valor_servico_embalagem || 0;
+        const qtdFinal = tipo === "Par" ? Math.floor(r.quantidade/2) : r.quantidade;
+        const total = qtdFinal * valor;
+        const pago = (pagamentosEmb || []).filter(pe => pe.colaborador === r.colaborador && pe.produto === r.produto && pe.cor === r.cor).reduce((s,pe) => s + pe.valor_total, 0);
+        return { ...r, tipo, valor, qtdFinal, total, pago, pendente: total - pago };
+      });
       const totalGeral = rows.reduce((s,r) => s + r.total, 0);
+      const totalPago = rows.reduce((s,r) => s + r.pago, 0);
+      const totalPendente = rows.reduce((s,r) => s + r.pendente, 0);
+
+      const confirmarPagamento = async (r) => {
+        if (r.pendente <= 0) return;
+        setSaving(r.colaborador+r.produto+r.cor);
+        await db.addPagamentoEmbalagem({ colaborador: r.colaborador, produto: r.produto, cor: r.cor, quantidade: r.qtdFinal, valor_unitario: r.valor, valor_total: r.pendente, data_pagamento: today() });
+        await reload();
+        setSaving(null);
+      };
+
       return (
         <div>
-          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Valores de Embalagem</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Serviço terceirizado</div>
-          <div className="stats"><div className="stat"><div className="stat-v">{rows.length}</div><div className="stat-l">Produtos</div></div><div className="stat"><div className="stat-v" style={{color:"#f59e0b"}}>R$ {totalGeral.toFixed(2)}</div><div className="stat-l">Total a pagar</div></div></div>
+          <div style={{fontSize:20,fontWeight:700,marginBottom:4}}>Valores de Embalagem</div><div style={{fontSize:13,color:"#94a3b8",marginBottom:20}}>Por colaborador — serviço terceirizado</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:16}}>
+            <div className="stat"><div className="stat-v" style={{color:"#f59e0b",fontSize:18}}>R$ {totalGeral.toFixed(2)}</div><div className="stat-l">Total</div></div>
+            <div className="stat"><div className="stat-v" style={{color:"#10b981",fontSize:18}}>R$ {totalPago.toFixed(2)}</div><div className="stat-l">Pago</div></div>
+            <div className="stat"><div className="stat-v" style={{color:"#ef4444",fontSize:18}}>R$ {totalPendente.toFixed(2)}</div><div className="stat-l">Pendente</div></div>
+          </div>
           {rows.length === 0 && <div className="card" style={{textAlign:"center",color:"#64748b"}}>Nenhum dado</div>}
           {rows.map((r,i) => (
             <div className="dcard" key={i}>
+              <div className="dcard-row"><span className="dcard-label">Colaborador</span><span className="dcard-value" style={{fontWeight:600}}>{r.colaborador}</span></div>
               <div className="dcard-row"><span className="dcard-label">Produto</span><span className="dcard-value">{r.produto}</span></div>
               <div className="dcard-row"><span className="dcard-label">Cor</span><span className="dcard-value">{r.cor}</span></div>
               <div className="dcard-row"><span className="dcard-label">Tipo</span><span className={bc(r.tipo === "Par" ? "y" : "g")}>{r.tipo}</span></div>
-              <div className="dcard-row"><span className="dcard-label">Qtd Produzida</span><span className="dcard-value">{r.quantidade}</span></div>
-              <div className="dcard-row"><span className="dcard-label">Qtd Final</span><span className="dcard-value" style={{fontWeight:700}}>{r.qtdFinal}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Qtd Final</span><span className="dcard-value">{r.qtdFinal}</span></div>
               <div className="dcard-row"><span className="dcard-label">Valor Unit.</span><span className="dcard-value">R$ {r.valor.toFixed(2)}</span></div>
-              <div className="dcard-row" style={{paddingTop:8,borderTop:"1px solid #2a2e3d"}}><span className="dcard-label" style={{fontSize:13,fontWeight:700}}>Total</span><span className="dcard-value" style={{fontWeight:700,fontSize:18,color:"#f59e0b"}}>R$ {r.total.toFixed(2)}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Total</span><span className="dcard-value" style={{fontWeight:700,color:"#f59e0b"}}>R$ {r.total.toFixed(2)}</span></div>
+              <div className="dcard-row"><span className="dcard-label">Pago</span><span className="dcard-value" style={{color:"#10b981"}}>R$ {r.pago.toFixed(2)}</span></div>
+              <div className="dcard-row" style={{paddingTop:8,borderTop:"1px solid #2a2e3d"}}>
+                <span className="dcard-label" style={{fontSize:13,fontWeight:700}}>Pendente</span>
+                <span className="dcard-value" style={{fontWeight:700,fontSize:18,color: r.pendente > 0 ? "#ef4444" : "#10b981"}}>R$ {r.pendente.toFixed(2)}</span>
+              </div>
+              {r.pendente > 0 && (
+                <button className="btn btn-s btn-sm" style={{width:"100%",marginTop:12}} disabled={saving === r.colaborador+r.produto+r.cor} onClick={() => confirmarPagamento(r)}>
+                  {saving === r.colaborador+r.produto+r.cor ? "Processando..." : "Confirmar Pagamento"}
+                </button>
+              )}
+              {r.pendente <= 0 && <div className="msg msg-ok" style={{marginTop:12}}>Pago integralmente</div>}
             </div>
           ))}
         </div>
